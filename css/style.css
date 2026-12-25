@@ -408,7 +408,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--bleu-vif);b
   .barre [aria-current],.barre [aria-expanded=true]{color:#fff}
   .barre [aria-current] svg,.barre [aria-expanded=true] svg{stroke:var(--bleu-vif)}
   /* on libère l'écran quand le clavier est ouvert */
-  body:has(:is(input:not([type=range],[type=checkbox]),textarea):focus) .barre{display:none}
+  /* elle revient avec un petit délai, sinon elle passerait sous le doigt au moment d'appuyer sur un bouton */
+  .barre{transition:visibility 0s .4s!important}
+  body:has(:is(input:not([type=range],[type=checkbox]),textarea):focus) .barre{visibility:hidden;transition:none!important}
 
   /* en-tête : se cache en descendant, revient en remontant */
   .entete{top:8px;padding-inline:10px;transition:transform .35s var(--ease)}

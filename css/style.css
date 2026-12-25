@@ -329,7 +329,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--bleu-vif);b
 @media(max-width:760px){.discord{grid-template-columns:minmax(0,1fr);padding:24px 20px}.discord .bouton{padding-inline:10px;gap:8px;font-size:.97rem}.discord .icone{width:22px;height:22px}.discord .a-remplir::after{white-space:normal}}
 
 /* --- Espace staff ------------------------------------------------------------------- */
-.connexion{max-width:480px;margin-inline:auto}.connexion .champ{margin-top:20px}.connexion .bouton{width:100%;margin-top:24px}.connexion h2+p{margin-top:10px}
+.formulaire.connexion{max-width:480px;margin-inline:auto}.connexion .champ{margin-top:20px}.connexion .bouton{width:100%;margin-top:24px}.connexion h2+p{margin-top:10px}
 .st-tete{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.st-tete b{display:block;font-size:1.5rem;font-stretch:112%;line-height:1.2}.st-tete span{color:var(--gris)}
 #st-vue>h2,#st-planning>h2,.st-sous{font-size:clamp(1.4rem,2.6vw,2rem);margin:48px 0 20px}
 .st-duo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:16px}

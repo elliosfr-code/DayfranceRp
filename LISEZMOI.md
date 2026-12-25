@@ -23,8 +23,6 @@ Tant qu'un lien est vide, le site affiche « lien à ajouter ». Dès qu'il est 
 Le site est servi par GitHub Pages : https://elliosfr-code.github.io/DayfranceRp/
 Toute modification envoyée sur la branche `main` apparaît en ligne au bout d'une à deux minutes.
 
-`espace.html` est l'espace joueurs : connexion Steam, fiche personnage, entreprises, journal et espace staff. Ses réglages (Worker, IP, port) sont dans `const CONFIG`, à l'intérieur du fichier.
-
 ## Recevoir les candidatures automatiquement
 
 1. Crée un compte gratuit sur formspree.io, puis un formulaire.

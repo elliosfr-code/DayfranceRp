@@ -6,15 +6,22 @@
   const $ = (s, r = document) => r.querySelector(s), CLE = "dayfrance-tickets";
   const net = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const quand = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-  const zone = $("#ticket"); let cle = "", vu = "", brouillon = "";
+  const zone = $("#ticket"); let cle = "", id = 0, vu = "", brouillon = "";
   const mes = () => { try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch { return []; } };
-  async function api(options = {}) {
-    let r; try { r = await fetch(CONFIG.serveurStaff + "/ticket", { ...options, headers: { "Content-Type": "application/json", Authorization: "Bearer " + cle } }); } catch { throw new Error("Le serveur ne répond pas. Vérifie ta connexion et réessaie."); }
+  async function api(options = {}, chemin = "") {
+    let r; try { r = await fetch(CONFIG.serveurStaff + (chemin || "/ticket" + (id ? "?id=" + id : "")), { ...options, headers: { "Content-Type": "application/json", Authorization: "Bearer " + (cle || DFR.joueur()?.token) } }); } catch { throw new Error("Le serveur ne répond pas. Vérifie ta connexion et réessaie."); }
     const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Le serveur a rencontré un problème."); return d;
   }
-  function liste(message = "") {
-    const l = mes();
-    zone.innerHTML = `${message ? `<p class="erreur">${net(message)}</p>` : ""}<h2>Mes tickets</h2>${l.length ? `<div class="tk-liste">${l.map(t => `<a href="#suivi-${net(t.cle)}"><b>n° ${net(t.numero)}</b><span>${net(t.objet)}</span></a>`).join("")}</div>` : `<p class="doux">Aucun ticket sur cet appareil. Si tu en as ouvert un ailleurs, utilise le lien reçu à ce moment-là.</p>`}<a class="bouton" href="communaute.html#contact" style="margin-top:26px">Ouvrir un ticket</a>`;
+  async function liste(message = "") {
+    const actif = await DFR.discordActif, j = actif && DFR.joueur(); let l = mes().map(t => ({ ...t, lien: "suivi-" + t.cle }));
+    if (j) try {
+      const s = await api({}, "/mes-tickets"), n = s.map(t => t.id);
+      l = [...s.map(t => ({ numero: t.id, objet: t.objet, lien: "ticket-" + t.id, etat: t.etat !== "ouvert" ? "Fermé" : t.attend === "joueur" ? "Réponse reçue" : "En attente" })), ...l.filter(t => !n.includes(t.numero))];
+    } catch (x) { message = message || x.message; }
+    if (location.hash && !/^#tickets?$/.test(location.hash) && !message) return;
+    const compte = !actif ? "" : j ? `<p class="identite">Connecté avec Discord : <b>${net(j.name)}</b> (${net(j.pseudo)}) <button type="button" class="lien" id="tk-sortir">Se déconnecter</button></p>` : `<div class="formulaire identite"><h3>Connecte-toi avec Discord</h3><p>Tu retrouveras tous tes tickets, même sur un autre appareil.</p><a class="bouton" href="${DFR.lienDiscord("ticket")}">Se connecter avec Discord</a></div>`;
+    zone.innerHTML = `${message ? `<p class="erreur">${net(message)}</p>` : ""}${compte}<h2>Mes tickets</h2>${l.length ? `<div class="tk-liste">${l.map(t => `<a href="#${net(t.lien)}"><b>n° ${net(t.numero)}</b><span>${net(t.objet)}</span>${t.etat ? `<small>${t.etat}</small>` : ""}</a>`).join("")}</div>` : `<p class="doux">${j ? "Tu n'as pas encore ouvert de ticket." : "Aucun ticket sur cet appareil. Si tu en as ouvert un ailleurs, utilise le lien reçu à ce moment-là."}</p>`}<a class="bouton" href="communaute.html#contact" style="margin-top:26px">Ouvrir un ticket</a>`;
+    const b = $("#tk-sortir"); if (b) b.onclick = () => { DFR.oublier(); location.reload(); };
   }
   function afficher(t) {
     const etat = t.etat !== "ouvert" ? "Fermé" : t.attend === "joueur" ? "Tu as une réponse" : "En attente d'une réponse";
@@ -30,13 +37,14 @@
   }
   async function charger(discret) {
     try { const t = await api(), n = JSON.stringify(t); if (discret && (n === vu || document.activeElement?.id === "tk-message")) return; vu = n; afficher(t); }
-    catch (x) { if (!discret) { cle = ""; liste(x.message); } }
+    catch (x) { if (!discret) { cle = ""; id = 0; liste(x.message); } }
   }
   function ouvrir() {
-    const m = location.hash.match(/^#suivi-([\w-]{32})$/); cle = m ? m[1] : ""; vu = brouillon = "";
-    if (!cle) return liste();
+    const m = location.hash.match(/^#suivi-([\w-]{32})$/); const k = location.hash.match(/^#ticket-(\d+)$/); cle = m ? m[1] : ""; id = k ? +k[1] : 0; vu = brouillon = "";
+    if (id && !DFR.joueur()) { id = 0; return liste("Connecte-toi avec Discord pour ouvrir ce ticket."); }
+    if (!cle && !id) return liste();
     zone.innerHTML = `<p class="doux">Chargement…</p>`; charger();
   }
   addEventListener("hashchange", ouvrir); ouvrir();
-  setInterval(() => cle && !document.hidden && charger(true), 30000);
+  setInterval(() => (cle || id) && !document.hidden && charger(true), 30000);
 }

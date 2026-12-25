@@ -10,7 +10,7 @@
   const net = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const zone = $("#staff"), CLE = "dfr_admin";
   const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-  const ROLES = { fondateur: "Fondateur", cofondateur: "Co-fondateur", responsable: "Responsable", staff: "Staff", patron: "Patron" };
+  const ROLES = { fondateur: "Fondateur", cofondateur: "Co-fondateur", responsable: "Responsable", staff: "Staff", patron: "Patron", joueur: "Connecté avec Discord" };
   const CATEGORIES = ["Annonce", "Mise à jour", "Événement", "Nouveauté"];
   const IMAGES = ["facade", "equipe", "mairie", "pick-up", "boite-de-nuit", "parking", "paris"];
   let moi = null, service = { actifs: [], moi: false, log: [] }, planning = [], articles = null, textes = null, comptes = null, nouveautes = { tickets: 0, candidatures: 0 }, entreprises = null, onglet = "service", minuteurToast;
@@ -35,7 +35,7 @@
   }
   const envoyer = (chemin, corps) => api(chemin, { method: "POST", body: JSON.stringify(corps) });
   const enlever = (chemin, id) => api(`${chemin}?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-  function sortir(message = "") { moi = null; articles = textes = comptes = entreprises = null; planning = []; onglet = "service"; try { sessionStorage.removeItem(CLE); } catch {} connexion(message); }
+  function sortir(message = "") { if (moi?.pseudo) DFR.oublier(); moi = null; articles = textes = comptes = entreprises = null; planning = []; onglet = "service"; try { sessionStorage.removeItem(CLE); } catch {} connexion(message); }
 
   /* --- Connexion --- */
   function connexion(message = "") {
@@ -45,10 +45,10 @@
       <div class="champ"><label for="st-mdp">Mot de passe</label><input id="st-mdp" name="password" type="password" autocomplete="current-password" required></div>
       <span class="erreur" role="alert">${net(message)}</span><button class="bouton" type="submit">Se connecter</button></form>`;
     /* le bouton Discord apparaît seulement quand les clés sont réglées dans Cloudflare */
-    if (zone.dataset.espace === "patron") fetch(CONFIG.serveurStaff + "/discord/etat").then(r => r.json()).then(d => {
-      const f = $("#f-connexion"); if (!d.actif || !f || $("#st-discord")) return;
-      $(".champ", f).insertAdjacentHTML("beforebegin", `<a class="bouton" id="st-discord" href="${CONFIG.serveurStaff}/discord/connexion">Se connecter avec Discord</a><p class="doux st-ou">Ou avec un identifiant :</p>`); $("[type=submit]", f).classList.add("verre");
-    }).catch(() => {});
+    if (zone.dataset.espace === "patron") DFR.discordActif.then(actif => {
+      const f = $("#f-connexion"); if (!actif || !f || $("#st-discord")) return;
+      $(".champ", f).insertAdjacentHTML("beforebegin", `<a class="bouton" id="st-discord" href="${DFR.lienDiscord("patron")}">Se connecter avec Discord</a><p class="doux st-ou">Ou avec un identifiant :</p>`); $("[type=submit]", f).classList.add("verre");
+    });
     $("#f-connexion").onsubmit = async e => {
       e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true;
       try {
@@ -155,6 +155,7 @@
   }
 
   /* --- Tickets --- */
+  const discordDe = x => `Discord : <b>${net(x.discord)}</b>${x.discord_id ? `, compte vérifié. <a class="lien" href="https://discord.com/users/${net(x.discord_id)}" target="_blank" rel="noopener">Voir le profil</a>` : ""}`;
   const jourHeure = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   async function vueTickets(etat = "ouvert") {
     const v = $("#st-vue"); v.innerHTML = `<p class="doux">Chargement…</p>`; let l;
@@ -167,7 +168,7 @@
   }
   function ouvrirTicket(t) {
     const v = $("#st-vue"), ouvert = t.etat === "ouvert";
-    v.innerHTML = `<button type="button" class="st-retour">Tous les tickets</button><div class="tk-tete"><div><h2>n° ${t.id}, ${net(t.objet)}</h2><p class="doux">Discord : <b>${net(t.discord)}</b>. ${t.pour === "fondateur" ? "Ticket privé, visible seulement par toi." : t.pris ? `Suivi par ${net(t.pris)}.` : "Personne ne le suit encore."}</p></div><div class="boutons">
+    v.innerHTML = `<button type="button" class="st-retour">Tous les tickets</button><div class="tk-tete"><div><h2>n° ${t.id}, ${net(t.objet)}</h2><p class="doux">${discordDe(t)}${t.discord_id ? "" : "."}<br>${t.pour === "fondateur" ? "Ticket privé, visible seulement par toi." : t.pris ? `Suivi par ${net(t.pris)}.` : "Personne ne le suit encore."}</p></div><div class="boutons">
         ${ouvert && t.pris !== moi.name ? `<button type="button" class="st-suppr neutre" data-action="prendre">Je m'en occupe</button>` : ""}${ouvert && t.pour === "moderation" ? `<button type="button" class="st-suppr neutre" data-action="transmettre">Passer au fondateur</button>` : ""}<button type="button" class="st-suppr neutre" data-action="${ouvert ? "fermer" : "rouvrir"}">${ouvert ? "Fermer" : "Rouvrir"}</button>${fondateur() ? `<button type="button" class="st-suppr" id="tk-suppr">Supprimer</button>` : ""}</div></div>
       <div class="tk-fil">${t.messages.map(m => `<article class="${m.staff ? "staff" : ""}"><p><b>${net(m.auteur)}${m.staff ? ", " + ["", "staff", "responsable", "co-fondateur", "fondateur"][m.staff] : ""}</b><small>${jourHeure(m.date)}</small></p><div>${net(m.texte)}</div></article>`).join("")}</div>
       ${ouvert ? `<form class="formulaire" id="f-rep"><div class="champ"><label for="rp-type">Partir d'une réponse type</label><select id="rp-type"><option value="">Aucune</option>${textes.reponses.map((x, i) => `<option value="${i}">${net(x.titre)}</option>`).join("")}</select></div><div class="champ" style="margin-top:18px"><label for="rp-texte">Ta réponse</label><textarea id="rp-texte" maxlength="1500" required></textarea></div><span class="erreur" role="alert"></span><button class="bouton" type="submit" style="margin-top:18px">Répondre</button></form>` : ""}`;
@@ -190,7 +191,7 @@
     v.innerHTML = `<div class="st-barre"><div class="filtres" style="margin:0"><button type="button" data-tri="staff" aria-pressed="${tri === "staff"}">Staff${nb("staff")}</button><button type="button" data-tri="services" aria-pressed="${tri === "services"}">Services et entreprises${nb("services")}</button></div></div>
       <p class="doux" style="margin-bottom:18px">Visible seulement par toi. Une candidature s'efface toute seule après 90 jours.</p>
       <div class="st-cands">${l.map(c => `<details data-cand="${c.id}"${c.id === ouverte ? " open" : ""}><summary><span><b>${net(c.personnage)}</b><small>${tri === "staff" ? "" : net(c.service) + ", "}${c.age} ans, ${jourHeure(c.cree)}</small></span><span class="st-tags"><i class="${{ nouvelle: "bleu", acceptee: "plein" }[c.statut] || ""}">${STATUTS[c.statut]}</i></span></summary>
-        <div class="st-dossier"><p>Discord : <b>${net(c.discord)}</b></p>${c.reponses.map(x => `<h3>${net(x.q)}</h3><p>${net(x.r)}</p>`).join("")}
+        <div class="st-dossier"><p>${discordDe(c)}</p>${c.reponses.map(x => `<h3>${net(x.q)}</h3><p>${net(x.r)}</p>`).join("")}
         <div class="boutons">${Object.entries(STATUTS).filter(([k]) => k !== "nouvelle" && k !== c.statut).map(([k, t]) => `<button type="button" class="st-suppr neutre" data-statut="${k}">${{ attente: "Mettre en attente", acceptee: "Accepter", refusee: "Refuser" }[k]}</button>`).join("")}<button type="button" class="st-suppr" data-effacer>Supprimer</button></div><small>Accepter ou refuser ne prévient pas la personne : écris-lui sur Discord.</small></div></details>`).join("") || `<p class="doux">Aucune candidature pour le moment.</p>`}</div>`;
     $$("[data-tri]", v).forEach(b => b.onclick = () => { tri = b.dataset.tri; vueCandidatures(true); });
     $$("[data-cand]", v).forEach(d => {
@@ -327,7 +328,7 @@
     const v = $("#st-vue"); v.innerHTML = `<p class="doux">Chargement…</p>`; let l;
     try { l = await api("/espace-patron"); } catch (x) { if (moi && onglet === "patron") v.innerHTML = `<p class="erreur">${net(x.message)}</p>`; return; }
     if (onglet !== "patron") return;
-    v.innerHTML = l.map(e => `<section class="st-ent grand"><div class="ent-tete">${logoEnt(e)}<div><h2>${net(e.nom)}</h2><p class="doux">${net(e.secteur)}</p></div></div>${bascules(e)}</section>`).join("") + (l.length ? `<p class="doux">Le changement s'affiche tout de suite sur la page <a class="lien" href="entreprises.html">Entreprises</a>. Pense à fermer quand tu quittes le jeu.</p>` : `<p>Aucune entreprise n'est reliée à ton compte. Préviens le fondateur.</p>`);
+    v.innerHTML = l.map(e => `<section class="st-ent grand"><div class="ent-tete">${logoEnt(e)}<div><h2>${net(e.nom)}</h2><p class="doux">${net(e.secteur)}</p></div></div>${bascules(e)}</section>`).join("") + (l.length ? `<p class="doux">Le changement s'affiche tout de suite sur la page <a class="lien" href="entreprises.html">Entreprises</a>. Pense à fermer quand tu quittes le jeu.</p>` : `<p>Aucune entreprise n'est reliée à ton compte${moi.pseudo ? ` Discord (${net(moi.pseudo)})` : ""}. Si tu es patron, préviens le fondateur.</p>`);
     brancherBascules(l, v);
   }
   async function vueEntreprises(acces) {
@@ -402,17 +403,9 @@
   }
 
   setInterval(() => { if (moi && !document.hidden && !espacePatron()) api("/service").then(s => { service = s; if (onglet === "service") { blocService(); blocHistorique(); } compter(); }).catch(() => {}); }, 60000);
-  /* retour de Discord : la clé de connexion est dans l'adresse, on la retire tout de suite */
-  const retour = location.hash.match(/^#discord-(ok\.)?([\w.-]+)$/); let motDiscord = "";
-  if (retour) {
-    history.replaceState(null, "", location.pathname);
-    if (retour[1]) try {
-      const p = JSON.parse(decodeURIComponent(escape(atob(retour[2].split(".")[0].replace(/-/g, "+").replace(/_/g, "/")))));
-      moi = { token: retour[2], login: p.login, name: p.name, role: p.role, fixe: true }; try { sessionStorage.setItem(CLE, JSON.stringify(moi)); } catch {}
-    } catch { moi = null; motDiscord = "La connexion avec Discord n'a pas marché, réessaie."; }
-    else { moi = null; motDiscord = { inconnu: "Ton compte Discord n'est relié à aucune entreprise. Demande au fondateur d'ajouter ton nom d'utilisateur.", annule: "Connexion annulée. Réessaie quand tu veux." }[retour[2]] || "La connexion avec Discord n'a pas marché, réessaie."; }
-  }
+  /* patron connecté avec Discord (la connexion est gérée par site.js) */
+  if (zone.dataset.espace === "patron" && !moi?.token) { const j = DFR.joueur(); if (j) moi = { token: j.token, login: j.login, name: j.name, role: j.role, pseudo: j.pseudo, fixe: true }; }
   const lien = location.hash.match(/^#installation-([\w-]{20,})$/);
   if (lien) { moi = null; installation(lien[1]); }
-  else moi?.token && moi.login ? ouvrir() : (moi = null, connexion(motDiscord));
+  else moi?.token && moi.login ? ouvrir() : (moi = null, connexion(DFR.motDiscord));
 }

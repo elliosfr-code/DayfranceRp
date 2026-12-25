@@ -18,6 +18,27 @@
   const toast = $("#toast"); let minuteur;
   function dire(texte) { toast.textContent = texte; toast.classList.add("vu"); clearTimeout(minuteur); minuteur = setTimeout(() => toast.classList.remove("vu"), 4200); }
 
+  /* --- Connexion avec Discord : la clé arrive dans l'adresse au retour de Discord, on la range et on nettoie l'adresse --- */
+  const CLE_JOUEUR = "dfr_joueur";
+  const joueur = () => { const j = memoire.lire(CLE_JOUEUR); if (j && j.exp * 1000 > Date.now()) return j; if (j) memoire.ecrire(CLE_JOUEUR, null); return null; };
+  const retourDiscord = location.hash.match(/^#discord-(ok\.)?([\w.-]+)$/); let motDiscord = "", vientDeDiscord = false;
+  if (retourDiscord) {
+    history.replaceState(null, "", location.pathname + location.search);
+    motDiscord = "La connexion avec Discord n'a pas marché, réessaie.";
+    if (retourDiscord[1]) try { memoire.ecrire(CLE_JOUEUR, { token: retourDiscord[2], ...JSON.parse(decodeURIComponent(escape(atob(retourDiscord[2].split(".")[0].replace(/-/g, "+").replace(/_/g, "/"))))) }); motDiscord = ""; vientDeDiscord = true; } catch {}
+    else if (retourDiscord[2] === "annule") motDiscord = "Connexion annulée. Réessaie quand tu veux.";
+  }
+  const lienDiscord = page => `${CONFIG.serveurStaff}/discord/connexion?page=${page}`;
+  /* la connexion n'est demandée que si les clés Discord sont réglées sur le serveur */
+  const discordActif = fetch(CONFIG.serveurStaff + "/discord/etat").then(r => r.json()).then(d => d.actif === true).catch(() => false);
+  window.DFR = { joueur, lienDiscord, discordActif, motDiscord, oublier: () => memoire.ecrire(CLE_JOUEUR, null) };
+  discordActif.then(oui => {
+    if (!oui) return;
+    const j = joueur(), page = $("#contact-form") ? "contact" : $("#candidature") ? "candidature" : $("#ticket") ? "ticket" : "accueil";
+    $("#menu .seul-mobile").insertAdjacentHTML("beforebegin", `<a class="compte-discord" href="${j ? "ticket.html" : lienDiscord(page)}">${j ? net(j.name) : "Connexion"}</a>`);
+    if (motDiscord) dire(motDiscord); else if (vientDeDiscord) dire(`Connecté : ${j?.name || ""}`);
+  });
+
   /* --- Liens à renseigner dans config.js --- */
   const NOMS = { discord: "Discord", tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", twitch: "Twitch", x: "X" };
   function brancherLiens(racine = document) {
@@ -233,7 +254,7 @@
     if (c.mini && v.length < c.mini) return `Encore ${c.mini - v.length} caractère${c.mini - v.length > 1 ? "s" : ""} minimum.`;
     return "";
   }
-  function formulaire(form, { champs, cle, titre, accord, envoi }) {
+  function formulaire(form, { champs, cle, titre, accord, envoi, page }) {
     const pre = form.id, zone = $(".champs", form), res = $(".resultat", form), envoyer = $("[type=submit]", form);
     zone.innerHTML = champs.map(c => champ(c, pre)).join("") + (accord ? `<div class="champ plein"><label class="case" for="${pre}-accord"><input type="checkbox" id="${pre}-accord" name="accord"><span>${accord}</span></label><span class="erreur" id="${pre}-accord-e" role="alert"></span></div>` : "");
     res.hidden = true; envoyer.disabled = false;
@@ -247,6 +268,15 @@
       el(c).addEventListener("input", () => { compter(c); if (el(c).getAttribute("aria-invalid") === "true") montrer(c, verifier(c, el(c).value)); memoire.ecrire(cle, Object.fromEntries(champs.map(x => [x.id, el(x).value]))); });
       el(c).addEventListener("blur", () => el(c).value && montrer(c, verifier(c, el(c).value)));
     });
+    /* identité Discord : sans connexion, le formulaire attend ; avec, le pseudo est rempli tout seul */
+    const identite = () => {
+      const j = joueur(), d = form.elements.discord; $(".identite", form)?.remove();
+      form.classList.toggle("verrou", !j); d.closest(".champ").hidden = !!j; if (j) d.value = j.pseudo;
+      form.insertAdjacentHTML("afterbegin", j ? `<p class="identite">Connecté avec Discord : <b>${net(j.name)}</b> (${net(j.pseudo)}) <button type="button" class="lien">Changer de compte</button></p>`
+        : `<div class="identite"><h3>Connecte-toi avec Discord</h3><p>${page.motif} Seuls ton pseudo et le numéro de ton compte Discord nous sont transmis.</p><a class="bouton" href="${net(page.lien())}">Se connecter avec Discord</a></div>`);
+      const b = $(".identite button", form); if (b) b.onclick = () => { DFR.oublier(); d.value = ""; identite(); };
+    };
+    if (page && !/^https:/.test(CONFIG.formulaires.envoi)) discordActif.then(oui => oui && identite());
     form.onsubmit = async e => {
       e.preventDefault();
       if (form.elements.site_web?.value) return; /* piège à robots */
@@ -262,9 +292,9 @@
       envoyer.disabled = true; envoyer.textContent = "Envoi en cours…";
       try {
         const ok = await partir();
-        memoire.ecrire(cle, null); form.reset(); champs.forEach(compter);
+        memoire.ecrire(cle, null); form.reset(); champs.forEach(compter); if ($(".identite", form)) identite();
         bilan(ok.titre, ok.message, { lien: ok.lien });
-      } catch (x) { bilan("L'envoi n'est pas passé", `${x.message || "Vérifie ta connexion et réessaie."} Tu peux aussi copier ton texte et l'envoyer sur le Discord.`, { texte }); }
+      } catch (x) { if (x.connexion) { DFR.oublier(); identite(); dire("Reconnecte-toi avec Discord. Ton texte est gardé."); } else bilan("L'envoi n'est pas passé", `${x.message || "Vérifie ta connexion et réessaie."} Tu peux aussi copier ton texte et l'envoyer sur le Discord.`, { texte }); }
       envoyer.disabled = false; envoyer.textContent = envoyer.dataset.texte;
     };
     async function formspree(t) {
@@ -287,8 +317,8 @@
   }
 
   async function versServeur(chemin, corps) {
-    let r; try { r = await fetch(CONFIG.serveurStaff + chemin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }); } catch { throw new Error("Le serveur ne répond pas."); }
-    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Le serveur a rencontré un problème."); return d;
+    let r; try { r = await fetch(CONFIG.serveurStaff + chemin, { method: "POST", headers: { "Content-Type": "application/json", ...(joueur() ? { Authorization: "Bearer " + joueur().token } : {}) }, body: JSON.stringify(corps) }); } catch { throw new Error("Le serveur ne répond pas."); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || "Le serveur a rencontré un problème."), { connexion: r.status === 401 }); return d;
   }
 
   const cand = $("#candidature");
@@ -303,6 +333,7 @@
       memoire.ecrire("dayfrance-pole", id);
       formulaire(cand, {
         cle: "dayfrance-candidature-" + id,
+        page: { motif: "Il faut être connecté pour postuler.", lien: () => lienDiscord("candidature") + (visee ? "&entreprise=" + visee.id : "") },
         titre: () => p.services ? `Candidature : ${cand.elements.service.value}` : `Candidature : ${p.nom}`,
         envoi: async v => {
           const question = c => c === "situation" ? $('label[for="candidature-situation"] .aide').textContent : { dispo: "Disponibilités", experience: "Expérience", motivation: "Pourquoi toi ?" }[c];
@@ -341,7 +372,7 @@
     if (demandee && premier.includes("services")) lireEntreprises().then(l => {
       const e = l.find(x => x.id === demandee), mot = $("#pour-entreprise"); if (!e) return;
       if (!e.recrute) { mot.textContent = `${e.nom} ne recrute pas en ce moment.`; mot.hidden = false; return; }
-      ouvrir("services"); visee = e;
+      ouvrir("services"); visee = e; const co = $(".identite a", cand); if (co) co.href = lienDiscord("candidature") + "&entreprise=" + e.id;
       const t = e.nom + " " + e.secteur, noms = Object.keys(POLES.find(p => p.id === "services").services);
       const mots = [[/gendarm/i, /gendarm/i], [/police/i, /police/i], [/samu|ems\b|h[oô]pital/i, /ems/i], [/pompier/i, /pompier/i], [/avocat|juridi|justice/i, /justice/i], [/mairie/i, /mairie/i]].find(([a]) => a.test(t));
       const s = cand.elements.service; s.value = noms.find(n => (mots ? mots[1] : /entreprise/i).test(n)) || ""; s.closest(".champ").hidden = !!s.value; question();
@@ -350,7 +381,7 @@
   }
   const contact = $("#contact-form");
   if (contact) formulaire(contact, {
-    cle: "dayfrance-ticket", titre: "Ticket depuis le site",
+    cle: "dayfrance-ticket", titre: "Ticket depuis le site", page: { motif: "Il faut être connecté pour ouvrir un ticket.", lien: () => lienDiscord("contact") },
     envoi: async v => {
       const d = await versServeur("/tickets", { pour: v.pour === "Fondateur" ? "fondateur" : "moderation", discord: v.discord, objet: v.objet, message: v.message });
       memoire.ecrire("dayfrance-tickets", [{ cle: d.cle, numero: d.numero, objet: v.objet }, ...(memoire.lire("dayfrance-tickets") || [])].slice(0, 20));
@@ -362,6 +393,9 @@
       { id: "objet", nom: "Sujet", type: "liste", choix: ["Question sur le serveur", "Signaler un joueur", "Contester une sanction", "Bug ou objet perdu", "Problème pour se connecter", "Partenariat", "Autre"] },
       { id: "message", nom: "Message", aide: "Explique ce qui s'est passé, avec l'heure et les noms. Tu peux coller un lien vers une vidéo.", type: "zone", mini: 20, max: 1400, plein: true }
     ] });
+
+  /* après la connexion, on revient au formulaire */
+  if (vientDeDiscord) { const z = contact ? $("#contact") : cand && $("#formulaire"); if (z) setTimeout(() => z.scrollIntoView(), 80); }
 
   brancherLiens();
 

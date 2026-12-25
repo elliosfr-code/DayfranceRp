@@ -5,9 +5,9 @@
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
-   ACTUALITÉS — la plus récente en premier.
-   categorie : "Annonce", "Mise à jour", "Événement" ou "Nouveauté"
-   exemple: true affiche « Exemple » ; retire cette ligne sur un vrai article.
+   ACTUALITÉS DE BASE
+   Les nouvelles actualités se publient depuis l'espace staff (staff.html) :
+   elles s'ajoutent toutes seules à celles-ci, classées par date.
    --------------------------------------------------------------------- */
 const ACTUS = [
   {
@@ -38,21 +38,6 @@ const ACTUS = [
       "Le règlement complet est sur le site, classé par catégorie. Pensez à le lire avant de jouer.",
       "Chaque règle a un numéro. Si vous ouvrez un ticket, indiquez-le, ça nous fait gagner du temps."
     ]
-  },
-  {
-    titre: "Soirée d'ouverture à la boîte de nuit",
-    date: "2026-12-24", categorie: "Événement", image: "images/boite-de-nuit.webp", exemple: true,
-    resume: "Modèle d'annonce d'événement : remplace la date, le lieu et le programme.",
-    texte: [
-      "Ceci est un modèle. Indique ici la date et l'heure, le lieu en jeu, qui organise et ce qui est prévu.",
-      "Précise aussi les règles particulières de la soirée : tenue, entrée payante, sécurité assurée par une entreprise."
-    ]
-  },
-  {
-    titre: "Une balade à Paris",
-    date: "2026-12-24", categorie: "Événement", image: "images/paris.webp", exemple: true,
-    resume: "Modèle d'annonce pour une sortie organisée entre joueurs.",
-    texte: ["Ceci est un modèle. Indique le point de rendez-vous, l'heure de départ et le nombre de places."]
   }
 ];
 
@@ -185,4 +170,48 @@ const REGLEMENT = [
     { t: "Fausses preuves et mensonge", c: ["Une vidéo coupée pour tromper ou un faux témoignage alourdit la sanction. Reconnaître une erreur l'allège."] },
     { t: "Le staff aussi", c: ["Les membres du staff suivent le même règlement. Un abus se signale directement à un responsable, en privé."] }
   ]}
+];
+
+/* ---------------------------------------------------------------------
+   ESPACE STAFF — règlement staff et réponses toutes prêtes.
+   Attention : ce fichier est lisible par n'importe quel visiteur.
+   N'y mets ni mot de passe, ni information confidentielle.
+   --------------------------------------------------------------------- */
+const RAPPELS_STAFF = [
+  "Mets-toi en service avant d'intervenir, et hors service quand tu arrêtes.",
+  "Écoute les deux versions avant de décider.",
+  "Demande une preuve : vidéo, capture ou témoin.",
+  "Tu connais un des joueurs ? Passe le ticket à un collègue."
+];
+const REGLEMENT_STAFF = [
+  { titre: "Comportement", regles: [
+    "Tu représentes le serveur. Reste poli, même avec un joueur énervé.",
+    "Pas de moquerie, ni en jeu, ni en vocal, ni dans les tickets.",
+    "Un désaccord entre membres du staff se règle en privé, jamais devant les joueurs.",
+    "Ce qui se dit dans les salons staff reste dans les salons staff."
+  ]},
+  { titre: "Pendant le service", regles: [
+    "Les commandes staff servent uniquement à modérer ou à dépanner un joueur.",
+    "Pas d'avantage pour ton personnage : argent, véhicule, objet ou information.",
+    "N'interromps pas une scène en cours, sauf triche ou comportement grave.",
+    "Ne joue pas ton personnage pendant que tu traites un ticket."
+  ]},
+  { titre: "Tickets", regles: [
+    "Réponds vite, même juste pour dire que tu prends le ticket.",
+    "Cite le numéro de la règle concernée, par exemple « article 2.3 ».",
+    "Explique ta décision en deux ou trois phrases avant de fermer.",
+    "Tu ne sais pas ? Demande à un responsable au lieu d'improviser."
+  ]},
+  { titre: "Sanctions", regles: [
+    "Suis l'échelle du règlement : rappel, avertissement, suspension, bannissement.",
+    "Note chaque sanction avec la date, la raison et la preuve.",
+    "Un bannissement définitif se décide avec un responsable ou le fondateur.",
+    "Si le joueur conteste, c'est un autre membre du staff qui relit le dossier."
+  ]}
+];
+const REPONSES_STAFF = [
+  { titre: "Prise en charge", texte: "Bonjour, je prends ton ticket. Peux-tu m'expliquer ce qui s'est passé, avec l'heure et le nom des personnes présentes ?" },
+  { titre: "Demande de preuve", texte: "Merci pour ton message. As-tu une vidéo ou une capture de la scène ? Sans preuve, je ne pourrai pas aller plus loin." },
+  { titre: "Sanction appliquée", texte: "Après vérification, la règle [numéro] n'a pas été respectée. Sanction : [sanction]. Tu as 7 jours pour contester en ouvrant un ticket." },
+  { titre: "Fermeture", texte: "Le problème est réglé de mon côté, je ferme le ticket. S'il revient, ouvre-en un nouveau et on regardera. Bon jeu !" }
 ];

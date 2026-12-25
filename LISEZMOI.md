@@ -10,7 +10,8 @@ Site statique : aucun serveur ni installation à prévoir. Ouvre `index.html` po
 | Nom du serveur dans la liste du jeu | `js/config.js` |
 | Réception des candidatures (Formspree) ou liens Google Forms | `js/config.js` |
 | Pseudos et photos de l'équipe | `js/contenu.js`, photos dans `images/equipe/` |
-| Actualités | `js/contenu.js`, partie ACTUS |
+| Actualités | depuis l'espace staff : `staff.html` |
+| Règlement staff, rappels, réponses types | `js/contenu.js`, tout en bas |
 | Règlement et sanctions | `js/contenu.js`, partie REGLEMENT |
 | Recrutements ouverts ou fermés, âge minimum | `js/contenu.js`, partie POLES |
 | Couleurs du site | `css/style.css`, tout en haut |

@@ -9,6 +9,9 @@ const CONFIG = {
   /* Nom exact du serveur dans la liste des serveurs du jeu */
   nomEnJeu: "DayFrance",
 
+  /* Serveur des comptes staff, du service et des actualités (Cloudflare Worker) */
+  serveurStaff: "https://dayfrance-auth.elliosfr.workers.dev",
+
   /* Liens : colle l'adresse complète, par exemple "https://discord.gg/xxxxxxx" */
   liens: {
     discord:   "https://discord.gg/Wjzt8sEZYn",

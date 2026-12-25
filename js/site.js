@@ -64,34 +64,47 @@
     document.fonts?.ready.then(ajuster); ajuster();
   }
 
-  /* --- Actualités --- */
-  const fiche = $("#article");
+  /* --- Actualités : celles de contenu.js, plus celles publiées depuis l'espace staff --- */
+  const CATEGORIES = ["Annonce", "Mise à jour", "Événement", "Nouveauté"];
+  const jourLocal = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  /* la catégorie est rangée au début du titre : « [Événement] Mon titre » */
+  const depuisServeur = a => {
+    const m = String(a.titre || "").match(/^\[([^\]]+)\]\s*(.*)$/), ok = m && CATEGORIES.includes(m[1]), texte = String(a.texte || "").trim();
+    return { id: a.id, titre: ok ? m[2] : String(a.titre || ""), categorie: ok ? m[1] : "Annonce", date: jourLocal(a.date), auteur: a.auteur,
+      image: /^data:image\/|^https:\/\//.test(a.image || "") ? a.image : "images/facade.webp",
+      resume: texte.length > 130 ? texte.slice(0, 127).trimEnd() + "…" : texte, texte: texte ? texte.split(/\n+/) : [] };
+  };
+  let actus = [...ACTUS], filtre = "Tout";
+  const fiche = $("#article"), une = $("#une"), breve = $("#breve"), grille = $("#actus"), filtres = $("#filtres");
   const carte = (a, i, vue = true) => `<button class="actu" type="button" data-actu="${i}">
     ${vue ? `<span class="vue"><img src="${net(a.image)}" alt="" loading="lazy" width="800" height="500"></span>` : ""}
-    <span class="info"><b>${net(a.categorie)}</b><span>${dateFr(a.date)}</span>${a.exemple ? "<span>Exemple</span>" : ""}</span>
-    <strong>${net(a.titre)}</strong><span class="resume">${net(a.resume)}</span></button>`;
-  const une = $("#une");
-  if (une) une.innerHTML = carte(ACTUS[0], 0) + `<div class="suite">${ACTUS.slice(1, 4).map((a, i) => carte(a, i + 1, false)).join("")}</div>`;
-  const breve = $("#breve");
-  if (breve && ACTUS[0]) { breve.dataset.actu = 0; $("strong", breve).textContent = ACTUS[0].titre; $("small", breve).textContent = `${ACTUS[0].categorie}, ${dateFr(ACTUS[0].date)}`; }
-  const grille = $("#actus");
-  if (grille) {
-    const filtres = $("#filtres"), cats = ["Tout", ...new Set(ACTUS.map(a => a.categorie))];
-    filtres.innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${!i}">${net(c)}</button>`).join("");
-    const montrer = c => grille.innerHTML = ACTUS.map((a, i) => c === "Tout" || a.categorie === c ? carte(a, i) : "").join("");
-    filtres.addEventListener("click", e => {
-      const b = e.target.closest("button"); if (!b) return;
-      $$("button", filtres).forEach(x => x.setAttribute("aria-pressed", x === b));
-      const go = () => montrer(b.textContent);
-      document.startViewTransition && !calme ? document.startViewTransition(go) : go();
-    });
-    montrer("Tout");
+    <span class="info"><b>${net(a.categorie)}</b><span>${dateFr(a.date)}</span></span>
+    <strong>${net(a.titre)}</strong>${a.resume ? `<span class="resume">${net(a.resume)}</span>` : ""}</button>`;
+  function rendreActus() {
+    if (!actus.length) return;
+    if (une) une.innerHTML = carte(actus[0], 0) + `<div class="suite">${actus.slice(1, 4).map((a, i) => carte(a, i + 1, false)).join("")}</div>`;
+    if (breve) { breve.dataset.actu = 0; $("strong", breve).textContent = actus[0].titre; $("small", breve).textContent = `${actus[0].categorie}, ${dateFr(actus[0].date)}`; }
+    if (grille) {
+      const cats = ["Tout", ...CATEGORIES.filter(c => actus.some(a => a.categorie === c))]; if (!cats.includes(filtre)) filtre = "Tout";
+      filtres.innerHTML = cats.map(c => `<button type="button" aria-pressed="${c === filtre}">${net(c)}</button>`).join("");
+      grille.innerHTML = actus.map((a, i) => filtre === "Tout" || a.categorie === filtre ? carte(a, i) : "").join("");
+    }
   }
+  filtres?.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    filtre = b.textContent;
+    document.startViewTransition && !calme ? document.startViewTransition(rendreActus) : rendreActus();
+  });
+  rendreActus();
+  if (une || grille) fetch(CONFIG.serveurStaff + "/journal").then(r => r.ok ? r.json() : []).then(l => {
+    if (!Array.isArray(l) || !l.length) return;
+    actus = [...l.map(depuisServeur), ...ACTUS].sort((a, b) => b.date.localeCompare(a.date)); rendreActus();
+  }).catch(() => {}); /* serveur injoignable : les actualités de base restent affichées */
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-actu]"); if (!b || !fiche) return;
     e.preventDefault();
-    const a = ACTUS[b.dataset.actu];
-    $(".contenu", fiche).innerHTML = `<img class="photo" src="${net(a.image)}" alt=""><div class="texte"><p class="doux">${net(a.categorie)}, ${dateFr(a.date)}${a.exemple ? " (exemple à remplacer)" : ""}</p><h2>${net(a.titre)}</h2>${a.texte.map(p => `<p>${net(p)}</p>`).join("")}</div>`;
+    const a = actus[b.dataset.actu];
+    $(".contenu", fiche).innerHTML = `<img class="photo" src="${net(a.image)}" alt=""><div class="texte"><p class="doux">${net(a.categorie)}, ${dateFr(a.date)}</p><h2>${net(a.titre)}</h2>${a.texte.map(p => `<p>${net(p)}</p>`).join("")}</div>`;
     fiche.showModal(); fiche.scrollTop = 0;
   });
   fiche?.addEventListener("click", e => { if (e.target === fiche || e.target.closest(".fermer")) fiche.close(); });

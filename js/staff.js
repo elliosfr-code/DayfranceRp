@@ -13,7 +13,7 @@
   const ROLES = { fondateur: "Fondateur", cofondateur: "Co-fondateur", responsable: "Responsable", staff: "Staff" };
   const CATEGORIES = ["Annonce", "Mise à jour", "Événement", "Nouveauté"];
   const IMAGES = ["facade", "equipe", "mairie", "pick-up", "boite-de-nuit", "parking", "paris"];
-  let moi = null, service = { actifs: [], moi: false, log: [] }, planning = [], articles = null, textes = null, comptes = null, onglet = "service", minuteurToast;
+  let moi = null, service = { actifs: [], moi: false, log: [] }, planning = [], articles = null, textes = null, comptes = null, nouveautes = { tickets: 0, candidatures: 0 }, onglet = "service", minuteurToast;
   try { moi = JSON.parse(sessionStorage.getItem(CLE)); } catch {}
 
   const fondateur = () => moi?.role === "fondateur", direction = () => ["fondateur", "cofondateur", "responsable"].includes(moi?.role);
@@ -69,14 +69,19 @@
   }
 
   /* --- Cadre et onglets --- */
-  const ONGLETS = { service: ["Service", vueService], actus: ["Actualités", vueActus], reglement: ["Règlement staff", vueReglement], reponses: ["Réponses types", vueReponses], comptes: ["Comptes", vueComptes] };
+  const ONGLETS = { service: ["Service", vueService], tickets: ["Tickets", () => vueTickets()], actus: ["Actualités", vueActus], reglement: ["Règlement staff", vueReglement], reponses: ["Réponses types", vueReponses], candidatures: ["Candidatures", () => vueCandidatures()], comptes: ["Comptes", () => vueComptes()] };
+  const RESERVES = ["candidatures", "comptes"]; /* le serveur refuse aussi ces données à tout autre compte que le fondateur */
+  async function compter() {
+    try { nouveautes = await api("/staff/nouveautes"); } catch { return; }
+    for (const k of ["tickets", "candidatures"]) { const b = $(`[data-onglet=${k}]`); if (b) b.innerHTML = ONGLETS[k][0] + (nouveautes[k] ? `<span class="st-nb">${nouveautes[k]}</span>` : ""); }
+  }
   function cadre() {
     zone.innerHTML = `<div class="st-tete"><p><b>${net(moi.name)}</b><span>${net(ROLES[moi.role] || moi.role)}</span></p><div class="boutons">${moi.fixe ? "" : `<button class="bouton verre petit" type="button" id="st-mdp-ouvrir">Changer mon mot de passe</button>`}<button class="bouton verre petit" type="button" id="st-sortir">Se déconnecter</button></div></div>
-      <div class="filtres" id="st-onglets">${Object.entries(ONGLETS).filter(([k]) => k !== "comptes" || fondateur()).map(([k, [n]]) => `<button type="button" data-onglet="${k}" aria-pressed="${k === onglet}">${n}</button>`).join("")}</div><div id="st-vue"></div>`;
+      <div class="filtres" id="st-onglets">${Object.entries(ONGLETS).filter(([k]) => !RESERVES.includes(k) || fondateur()).map(([k, [n]]) => `<button type="button" data-onglet="${k}" aria-pressed="${k === onglet}">${n}</button>`).join("")}</div><div id="st-vue"></div>`;
     $("#st-sortir").onclick = () => sortir();
     if (!moi.fixe) $("#st-mdp-ouvrir").onclick = vueMotDePasse;
     $("#st-onglets").onclick = e => { const b = e.target.closest("button"); if (!b) return; onglet = b.dataset.onglet; $$("#st-onglets button").forEach(x => x.setAttribute("aria-pressed", x === b)); ONGLETS[onglet][1](); };
-    ONGLETS[onglet][1]();
+    ONGLETS[onglet][1](); compter();
   }
   async function ouvrir() {
     zone.innerHTML = `<p class="doux">Chargement…</p>`;
@@ -136,6 +141,52 @@
       try { planning = await envoyer("/planning", { jour: v.jour.value, staff: v.staff.value.trim(), debut: v.debut.value, fin: v.fin.value, note: v.note.value.trim() }); blocPlanning(); dire("Créneau ajouté"); }
       catch (x) { if (moi) $(".erreur", f).textContent = x.message; }
     };
+  }
+
+  /* --- Tickets --- */
+  const jourHeure = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  async function vueTickets(etat = "ouvert") {
+    const v = $("#st-vue"); v.innerHTML = `<p class="doux">Chargement…</p>`; let l;
+    try { l = await api("/staff/tickets?etat=" + etat); } catch (x) { if (moi && onglet === "tickets") v.innerHTML = `<p class="erreur">${net(x.message)}</p>`; return; }
+    if (onglet !== "tickets") return;
+    v.innerHTML = `<div class="st-barre"><div class="filtres" style="margin:0"><button type="button" data-etat="ouvert" aria-pressed="${etat === "ouvert"}">Ouverts</button><button type="button" data-etat="ferme" aria-pressed="${etat === "ferme"}">Fermés</button></div></div>
+      <div class="st-lignes">${l.map(t => `<button type="button" data-ticket="${t.id}"><span class="st-num">${t.id}</span><span><b>${net(t.objet)}</b><small>${net(t.discord)}, ${jourHeure(t.maj)}${t.pris ? `, suivi par ${net(t.pris)}` : ""}</small></span><span class="st-tags">${t.pour === "fondateur" ? `<i class="plein">Fondateur</i>` : ""}${etat === "ouvert" ? `<i class="${t.attend === "staff" ? "bleu" : ""}">${t.attend === "staff" ? "À traiter" : "Répondu"}</i>` : ""}</span></button>`).join("") || `<p class="doux">${etat === "ouvert" ? "Aucun ticket ouvert." : "Aucun ticket fermé."}</p>`}</div>`;
+    $$("[data-etat]", v).forEach(b => b.onclick = () => vueTickets(b.dataset.etat));
+    $$("[data-ticket]", v).forEach(b => b.onclick = async () => { try { ouvrirTicket(await api("/staff/ticket?id=" + b.dataset.ticket)); } catch (x) { if (moi) dire(x.message); } });
+  }
+  function ouvrirTicket(t) {
+    const v = $("#st-vue"), ouvert = t.etat === "ouvert";
+    v.innerHTML = `<button type="button" class="st-retour">Tous les tickets</button><div class="tk-tete"><div><h2>n° ${t.id}, ${net(t.objet)}</h2><p class="doux">Discord : <b>${net(t.discord)}</b>. ${t.pour === "fondateur" ? "Ticket privé, visible seulement par toi." : t.pris ? `Suivi par ${net(t.pris)}.` : "Personne ne le suit encore."}</p></div><div class="boutons">
+        ${ouvert && t.pris !== moi.name ? `<button type="button" class="st-suppr neutre" data-action="prendre">Je m'en occupe</button>` : ""}${ouvert && t.pour === "moderation" ? `<button type="button" class="st-suppr neutre" data-action="transmettre">Passer au fondateur</button>` : ""}<button type="button" class="st-suppr neutre" data-action="${ouvert ? "fermer" : "rouvrir"}">${ouvert ? "Fermer" : "Rouvrir"}</button>${fondateur() ? `<button type="button" class="st-suppr" id="tk-suppr">Supprimer</button>` : ""}</div></div>
+      <div class="tk-fil">${t.messages.map(m => `<article class="${m.staff ? "staff" : ""}"><p><b>${net(m.auteur)}${m.staff ? ", staff" : ""}</b><small>${jourHeure(m.date)}</small></p><div>${net(m.texte)}</div></article>`).join("")}</div>
+      ${ouvert ? `<form class="formulaire" id="f-rep"><div class="champ"><label for="rp-type">Partir d'une réponse type</label><select id="rp-type"><option value="">Aucune</option>${textes.reponses.map((x, i) => `<option value="${i}">${net(x.titre)}</option>`).join("")}</select></div><div class="champ" style="margin-top:18px"><label for="rp-texte">Ta réponse</label><textarea id="rp-texte" maxlength="1500" required></textarea></div><span class="erreur" role="alert"></span><button class="bouton" type="submit" style="margin-top:18px">Répondre</button></form>` : ""}`;
+    const agir = async corps => { try { const n = await envoyer("/staff/ticket", { id: t.id, ...corps }); compter(); if (n.transmis) { dire("Ticket transmis au fondateur"); vueTickets(); } else ouvrirTicket(n); return true; } catch (x) { if (moi) dire(x.message); } };
+    $(".st-retour", v).onclick = () => vueTickets(ouvert ? "ouvert" : "ferme");
+    $$("[data-action]", v).forEach(b => b.onclick = () => b.dataset.action === "transmettre" ? confirmer(b, () => agir({ action: "transmettre" })) : agir({ action: b.dataset.action }));
+    const s = $("#tk-suppr"); if (s) s.onclick = () => confirmer(s, async () => { try { await enlever("/staff/ticket", t.id); dire("Ticket supprimé"); compter(); vueTickets(ouvert ? "ouvert" : "ferme"); } catch (x) { if (moi) dire(x.message); } });
+    if (!ouvert) return;
+    $("#rp-type").onchange = e => { if (e.target.value) $("#rp-texte").value = textes.reponses[e.target.value].texte; };
+    $("#f-rep").onsubmit = async e => { e.preventDefault(); const b = $("[type=submit]", e.target); b.disabled = true; if (await agir({ action: "repondre", message: $("#rp-texte").value })) dire("Réponse envoyée"); else b.disabled = false; };
+  }
+
+  /* --- Candidatures (fondateur) --- */
+  const STATUTS = { nouvelle: "Nouvelle", attente: "En attente", acceptee: "Acceptée", refusee: "Refusée" };
+  let candidatures = [], tri = "staff";
+  async function vueCandidatures(deja, ouverte) {
+    const v = $("#st-vue");
+    if (!deja) { v.innerHTML = `<p class="doux">Chargement…</p>`; try { candidatures = await api("/staff/candidatures"); } catch (x) { if (moi && onglet === "candidatures") v.innerHTML = `<p class="erreur">${net(x.message)}</p>`; return; } if (onglet !== "candidatures") return; }
+    const l = candidatures.filter(c => c.type === tri), n = k => candidatures.filter(c => c.type === k && c.statut === "nouvelle").length, nb = k => n(k) ? `<span class="st-nb">${n(k)}</span>` : "";
+    v.innerHTML = `<div class="st-barre"><div class="filtres" style="margin:0"><button type="button" data-tri="staff" aria-pressed="${tri === "staff"}">Staff${nb("staff")}</button><button type="button" data-tri="services" aria-pressed="${tri === "services"}">Services et entreprises${nb("services")}</button></div></div>
+      <p class="doux" style="margin-bottom:18px">Visible seulement par toi. Une candidature s'efface toute seule après 90 jours.</p>
+      <div class="st-cands">${l.map(c => `<details data-cand="${c.id}"${c.id === ouverte ? " open" : ""}><summary><span><b>${net(c.personnage)}</b><small>${tri === "staff" ? "" : net(c.service) + ", "}${c.age} ans, ${jourHeure(c.cree)}</small></span><span class="st-tags"><i class="${{ nouvelle: "bleu", acceptee: "plein" }[c.statut] || ""}">${STATUTS[c.statut]}</i></span></summary>
+        <div class="st-dossier"><p>Discord : <b>${net(c.discord)}</b></p>${c.reponses.map(x => `<h3>${net(x.q)}</h3><p>${net(x.r)}</p>`).join("")}
+        <div class="boutons">${Object.entries(STATUTS).filter(([k]) => k !== "nouvelle" && k !== c.statut).map(([k, t]) => `<button type="button" class="st-suppr neutre" data-statut="${k}">${{ attente: "Mettre en attente", acceptee: "Accepter", refusee: "Refuser" }[k]}</button>`).join("")}<button type="button" class="st-suppr" data-effacer>Supprimer</button></div><small>Accepter ou refuser ne prévient pas la personne : écris-lui sur Discord.</small></div></details>`).join("") || `<p class="doux">Aucune candidature pour le moment.</p>`}</div>`;
+    $$("[data-tri]", v).forEach(b => b.onclick = () => { tri = b.dataset.tri; vueCandidatures(true); });
+    $$("[data-cand]", v).forEach(d => {
+      const id = +d.dataset.cand;
+      $$("[data-statut]", d).forEach(b => b.onclick = async () => { try { candidatures = await envoyer("/staff/candidatures", { id, statut: b.dataset.statut }); vueCandidatures(true, id); compter(); } catch (x) { if (moi) dire(x.message); } });
+      const e = $("[data-effacer]", d); e.onclick = () => confirmer(e, async () => { try { candidatures = await enlever("/staff/candidatures", id); vueCandidatures(true); compter(); dire("Candidature supprimée"); } catch (x) { if (moi) dire(x.message); } });
+    });
   }
 
   /* --- Actualités --- */
@@ -257,7 +308,7 @@
     $("#f-mdp").onsubmit = async e => { e.preventDefault(); const b = $("button", e.target); b.disabled = true; try { await envoyer("/mon-mot-de-passe", { ancien: $("#mp-ancien").value, nouveau: $("#mp-nouveau").value }); sortir("Mot de passe changé. Reconnecte-toi avec le nouveau."); } catch (x) { if (moi) { $(".erreur", e.target).textContent = x.message; b.disabled = false; } } };
   }
 
-  setInterval(() => { if (moi && !document.hidden) api("/service").then(s => { service = s; if (onglet === "service") { blocService(); blocHistorique(); } }).catch(() => {}); }, 60000);
+  setInterval(() => { if (moi && !document.hidden) api("/service").then(s => { service = s; if (onglet === "service") { blocService(); blocHistorique(); } compter(); }).catch(() => {}); }, 60000);
   const lien = location.hash.match(/^#installation-([\w-]{20,})$/);
   if (lien) { moi = null; installation(lien[1]); }
   else moi?.token && moi.login ? ouvrir() : (moi = null, connexion());

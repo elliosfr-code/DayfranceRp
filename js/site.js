@@ -203,7 +203,7 @@
     if (c.mini && v.length < c.mini) return `Encore ${c.mini - v.length} caractère${c.mini - v.length > 1 ? "s" : ""} minimum.`;
     return "";
   }
-  function formulaire(form, { champs, cle, titre, accord }) {
+  function formulaire(form, { champs, cle, titre, accord, envoi }) {
     const pre = form.id, zone = $(".champs", form), res = $(".resultat", form), envoyer = $("[type=submit]", form);
     zone.innerHTML = champs.map(c => champ(c, pre)).join("") + (accord ? `<div class="champ plein"><label class="case" for="${pre}-accord"><input type="checkbox" id="${pre}-accord" name="accord"><span>${accord}</span></label><span class="erreur" id="${pre}-accord-e" role="alert"></span></div>` : "");
     res.hidden = true; envoyer.disabled = false;
@@ -226,19 +226,24 @@
       if (faux.length || !okAccord) { (faux.length ? el(faux[0]) : form.elements.accord).focus(); return; }
       const t = typeof titre === "function" ? titre() : titre;
       const texte = `**${t}**\n\n` + champs.map(c => `**${c.court || c.nom}**\n${el(c).value.trim()}`).join("\n\n");
-      if (/^https:\/\//.test(CONFIG.formulaires.envoi)) {
-        envoyer.disabled = true; envoyer.textContent = "Envoi en cours…";
-        try {
-          const r = await fetch(CONFIG.formulaires.envoi, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: t, ...Object.fromEntries(champs.map(c => [c.court || c.nom, el(c).value.trim()])) }) });
-          if (!r.ok) throw 0;
-          memoire.ecrire(cle, null);
-          bilan("C'est envoyé", "Le staff a reçu ton message. La réponse arrive sur Discord : garde tes messages privés ouverts.");
-        } catch { bilan("L'envoi n'est pas passé", "Vérifie ta connexion et réessaie, ou copie le texte ci-dessous dans un ticket Discord.", texte); }
-        envoyer.disabled = false; envoyer.textContent = envoyer.dataset.texte;
-      } else bilan("Ton message est prêt", "Copie-le, puis colle-le dans un ticket sur le Discord de DAY FRANCE.", texte);
+      const valeurs = Object.fromEntries(champs.map(c => [c.id, el(c).value.trim()]));
+      const partir = /^https:\/\//.test(CONFIG.formulaires.envoi) ? () => formspree(t) : envoi && (() => envoi(valeurs));
+      if (!partir) return bilan("Ton message est prêt", "Copie-le, puis colle-le dans un ticket sur le Discord de DAY FRANCE.", { texte });
+      envoyer.disabled = true; envoyer.textContent = "Envoi en cours…";
+      try {
+        const ok = await partir();
+        memoire.ecrire(cle, null); form.reset(); champs.forEach(compter);
+        bilan(ok.titre, ok.message, { lien: ok.lien });
+      } catch (x) { bilan("L'envoi n'est pas passé", `${x.message || "Vérifie ta connexion et réessaie."} Tu peux aussi copier ton texte et l'envoyer sur le Discord.`, { texte }); }
+      envoyer.disabled = false; envoyer.textContent = envoyer.dataset.texte;
     };
-    function bilan(h, p, texte) {
-      res.innerHTML = `<h3 tabindex="-1">${h}</h3><p>${p}</p>${texte ? `<pre tabindex="0"></pre><div class="boutons"><button class="bouton" type="button" data-copier>Copier le texte</button><a class="bouton verre" data-lien="discord">Ouvrir le Discord</a></div>` : ""}`;
+    async function formspree(t) {
+      const r = await fetch(CONFIG.formulaires.envoi, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ _subject: t, ...Object.fromEntries(champs.map(c => [c.court || c.nom, el(c).value.trim()])) }) });
+      if (!r.ok) throw new Error("");
+      return { titre: "C'est envoyé", message: "Le staff a reçu ton message. La réponse arrive sur Discord." };
+    }
+    function bilan(h, p, { texte, lien } = {}) {
+      res.innerHTML = `<h3 tabindex="-1">${h}</h3><p>${p}</p>${texte ? `<pre tabindex="0"></pre><div class="boutons"><button class="bouton" type="button" data-copier>Copier le texte</button><a class="bouton verre" data-lien="discord">Ouvrir le Discord</a></div>` : ""}${lien ? `<div class="boutons" style="margin-top:18px"><a class="bouton" href="${net(lien)}">Suivre mon ticket</a></div>` : ""}`;
       res.hidden = false;
       if (texte) {
         $("pre", res).textContent = texte; brancherLiens(res);
@@ -249,6 +254,11 @@
       }
       $("h3", res).focus({ preventScroll: true }); res.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "center" });
     }
+  }
+
+  async function versServeur(chemin, corps) {
+    let r; try { r = await fetch(CONFIG.serveurStaff + chemin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }); } catch { throw new Error("Le serveur ne répond pas."); }
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "Le serveur a rencontré un problème."); return d;
   }
 
   const cand = $("#candidature");
@@ -262,6 +272,11 @@
       formulaire(cand, {
         cle: "dayfrance-candidature-" + id,
         titre: () => p.services ? `Candidature : ${cand.elements.service.value}` : `Candidature : ${p.nom}`,
+        envoi: async v => {
+          const question = c => c === "situation" ? $('label[for="candidature-situation"] .aide').textContent : { dispo: "Disponibilités", experience: "Expérience", motivation: "Pourquoi toi ?" }[c];
+          await versServeur("/candidature", { type: p.services ? "services" : "staff", service: v.service || p.nom, discord: v.discord, age: Number(v.age), personnage: v.personnage, reponses: ["dispo", "experience", "motivation", "situation"].map(c => ({ q: question(c), r: v[c] })) });
+          return { titre: "Candidature envoyée", message: "Le fondateur va la lire. La réponse arrivera sur Discord : garde tes messages privés ouverts." };
+        },
         accord: `J'ai lu le règlement de DAY FRANCE et mes réponses sont sincères.`,
         champs: [
           ...(p.services ? [{ id: "service", nom: "Service ou projet visé", court: "Service", type: "liste", choix: Object.keys(p.services), plein: true }] : []),
@@ -291,11 +306,19 @@
     if (premier.length) ouvrir(premier.includes(garde) ? garde : premier[0]); else $("#formulaire").hidden = true;
   }
   const contact = $("#contact-form");
-  if (contact) formulaire(contact, { cle: "dayfrance-contact", titre: "Message depuis le site", champs: [
-    { id: "discord", nom: "Nom d'utilisateur Discord", court: "Discord", ex: "jean.dupont" },
-    { id: "objet", nom: "Sujet", type: "liste", choix: ["Question sur le serveur", "Problème pour se connecter", "Partenariat", "Signaler une erreur sur le site", "Autre"] },
-    { id: "message", nom: "Message", type: "zone", mini: 20, max: 1200, plein: true }
-  ]});
+  if (contact) formulaire(contact, {
+    cle: "dayfrance-ticket", titre: "Ticket depuis le site",
+    envoi: async v => {
+      const d = await versServeur("/tickets", { pour: v.pour === "Fondateur" ? "fondateur" : "moderation", discord: v.discord, objet: v.objet, message: v.message });
+      memoire.ecrire("dayfrance-tickets", [{ cle: d.cle, numero: d.numero, objet: v.objet }, ...(memoire.lire("dayfrance-tickets") || [])].slice(0, 20));
+      return { titre: `Ticket n° ${d.numero} envoyé`, message: "La réponse s'affichera sur la page de ton ticket. Garde bien ce lien : il est à toi, ne le partage pas.", lien: `ticket.html#suivi-${d.cle}` };
+    },
+    champs: [
+      { id: "pour", nom: "À qui veux-tu écrire ?", court: "Pour", aide: "Un ticket « Fondateur » n'est lu que par lui. Les autres sont lus par toute l'équipe de modération.", type: "liste", choix: ["Équipe de modération", "Fondateur"], plein: true },
+      { id: "discord", nom: "Nom d'utilisateur Discord", court: "Discord", ex: "jean.dupont" },
+      { id: "objet", nom: "Sujet", type: "liste", choix: ["Question sur le serveur", "Signaler un joueur", "Contester une sanction", "Bug ou objet perdu", "Problème pour se connecter", "Partenariat", "Autre"] },
+      { id: "message", nom: "Message", aide: "Explique ce qui s'est passé, avec l'heure et les noms. Tu peux coller un lien vers une vidéo.", type: "zone", mini: 20, max: 1400, plein: true }
+    ] });
 
   brancherLiens();
 

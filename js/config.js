@@ -23,10 +23,9 @@ const CONFIG = {
   },
 
   formulaires: {
-    /* Envoi automatique des candidatures et messages.
-       1. Crée un formulaire gratuit sur formspree.io
-       2. Colle ici son adresse, par exemple "https://formspree.io/f/abcdwxyz"
-       Si c'est vide, le site prépare un texte à copier dans un ticket Discord.
+    /* Les candidatures et les tickets arrivent dans l'espace staff.
+       Laisse vide. (Si tu préfères les recevoir par e-mail, colle ici une
+       adresse Formspree, par exemple "https://formspree.io/f/abcdwxyz".)
        N'y mets jamais un webhook Discord : tout le monde pourrait le lire et s'en servir. */
     envoi: "",
 

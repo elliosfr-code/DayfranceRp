@@ -8,7 +8,6 @@ Site statique : aucun serveur ni installation à prévoir. Ouvre `index.html` po
 |---|---|
 | Liens Discord, TikTok, Instagram, YouTube, Twitch, X | `js/config.js` |
 | Nom du serveur dans la liste du jeu | `js/config.js` |
-| Réception des candidatures (Formspree) ou liens Google Forms | `js/config.js` |
 | Pseudos et photos de l'équipe | `js/contenu.js`, photos dans `images/equipe/` |
 | Actualités | depuis l'espace staff : `staff.html` |
 | Règlement staff, rappels, réponses types | depuis l'espace staff, bouton Modifier (fondateur) |
@@ -25,13 +24,9 @@ Tant qu'un lien est vide, le site affiche « lien à ajouter ». Dès qu'il est 
 Le site est servi par GitHub Pages : https://elliosfr-code.github.io/DayfranceRp/
 Toute modification envoyée sur la branche `main` apparaît en ligne au bout d'une à deux minutes.
 
-## Recevoir les candidatures automatiquement
+## Tickets et candidatures
 
-1. Crée un compte gratuit sur formspree.io, puis un formulaire.
-2. Copie son adresse (`https://formspree.io/f/...`) dans `formulaires.envoi`, dans `js/config.js`.
-
-Sans cela, le joueur obtient un texte prêt à coller dans un ticket Discord.
-Ne mets jamais un webhook Discord dans ces fichiers : ils sont lisibles par tous les visiteurs.
+Tout arrive dans l'espace staff (`staff.html`). Les tickets « Fondateur » et les candidatures ne sont visibles que par le fondateur. Les candidatures s'effacent après 90 jours, les tickets 60 jours après le dernier message.
 
 ## Images
 

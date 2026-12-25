@@ -7,7 +7,7 @@
 const CONFIG = {
 
   /* Nom exact du serveur dans la liste des serveurs du jeu */
-  nomEnJeu: "DAY FRANCE",
+  nomEnJeu: "DayFrance",
 
   /* Liens : colle l'adresse complète, par exemple "https://discord.gg/xxxxxxx" */
   liens: {

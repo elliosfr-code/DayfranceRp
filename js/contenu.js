@@ -16,27 +16,8 @@ const ACTUS = [
     resume: "Présentation, règlement, recrutements, équipe : vous pouvez maintenant tout retrouver ici.",
     texte: [
       "DAY FRANCE a son site. Vous y trouverez la présentation du serveur, le règlement, les recrutements et l'équipe.",
-      "Pour discuter ou ouvrir un ticket, ça se passe toujours sur Discord.",
+      "Vous pouvez aussi postuler et ouvrir un ticket directement ici. Pour discuter, ça se passe toujours sur Discord.",
       "Si vous voyez une erreur, dites-le au staff et on corrige."
-    ]
-  },
-  {
-    titre: "Les candidatures se font sur le site",
-    date: "2026-12-24", categorie: "Nouveauté", image: "images/facade.webp",
-    resume: "Staff, police, EMS, entreprises et factions : les formulaires sont en ligne.",
-    texte: [
-      "Vous pouvez postuler depuis la page Recrutement. Choisissez le service, répondez aux questions, et c'est bon.",
-      "Le brouillon reste enregistré sur votre appareil, donc pas de panique si vous fermez la page.",
-      "Prenez le temps de répondre à la mise en situation, c'est ce qu'on regarde en premier."
-    ]
-  },
-  {
-    titre: "Le règlement est en ligne",
-    date: "2026-12-24", categorie: "Mise à jour", image: "images/mairie.webp",
-    resume: "Il est classé par catégorie, avec une recherche pour retrouver une règle.",
-    texte: [
-      "Le règlement complet est sur le site, classé par catégorie. Pensez à le lire avant de jouer.",
-      "Chaque règle a un numéro. Si vous ouvrez un ticket, indiquez-le, ça nous fait gagner du temps."
     ]
   }
 ];

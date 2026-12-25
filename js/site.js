@@ -86,6 +86,7 @@
     if (breve) { breve.dataset.actu = 0; $("strong", breve).textContent = actus[0].titre; $("small", breve).textContent = `${actus[0].categorie}, ${dateFr(actus[0].date)}`; }
     if (grille) {
       const cats = ["Tout", ...CATEGORIES.filter(c => actus.some(a => a.categorie === c))]; if (!cats.includes(filtre)) filtre = "Tout";
+      filtres.hidden = cats.length < 3; /* une seule catégorie : rien à filtrer */
       filtres.innerHTML = cats.map(c => `<button type="button" aria-pressed="${c === filtre}">${net(c)}</button>`).join("");
       grille.innerHTML = actus.map((a, i) => filtre === "Tout" || a.categorie === filtre ? carte(a, i) : "").join("");
     }

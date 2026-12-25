@@ -179,13 +179,16 @@ p{max-width:66ch;text-wrap:pretty}
 .une .suite{display:flex;flex-direction:column;border-top:1px solid var(--trait)}
 .une .suite .actu{flex:1;justify-content:center;padding:20px 0;border-bottom:1px solid var(--trait)}
 .une .suite .info{margin-top:0}
+.une .suite:empty{display:none}
+@media(min-width:861px){.une:has(.suite:empty){grid-template-columns:minmax(0,1fr)}.une:has(.suite:empty)>.actu{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:44px}.une:has(.suite:empty)>.actu .vue{grid-row:1/-1}}
 @media(max-width:860px){.une{grid-template-columns:minmax(0,1fr)}}
+.filtres[hidden]{display:none!important}
 .filtres{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}
 .filtres button{min-height:46px;padding:8px 18px;border:1px solid var(--trait);border-radius:10px;background:var(--anthracite);color:#dbe1e4;font:550 1rem Archivo,system-ui,sans-serif;cursor:pointer;transition:background-color .2s,border-color .2s}
 .filtres button:hover{border-color:var(--bleu-vif)}.filtres button[aria-pressed=true]{background:var(--bleu);border-color:var(--bleu);color:#fff}
 .grille-actus{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:44px clamp(18px,2.4vw,34px)}
-.grille-actus .actu:first-child:not(:only-child){grid-column:1/-1}
-@media(min-width:860px){.grille-actus{grid-template-columns:repeat(2,minmax(0,1fr))}.grille-actus .actu:first-child:not(:only-child){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:44px}.grille-actus .actu:first-child:not(:only-child) .vue{grid-row:1/-1}.grille-actus .actu:first-child:not(:only-child) strong{font-size:2rem}}
+.grille-actus .actu:first-child{grid-column:1/-1}
+@media(min-width:860px){.grille-actus{grid-template-columns:repeat(2,minmax(0,1fr))}.grille-actus .actu:first-child{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:44px}.grille-actus .actu:first-child .vue{grid-row:1/-1}.grille-actus .actu:first-child strong{font-size:2rem}}
 dialog{width:min(760px,calc(100vw - 28px));max-height:min(86dvh,900px);padding:0;border-radius:20px;color:var(--blanc);background:rgba(16,20,24,.86);overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:rgba(4,5,8,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 dialog[open]{animation:ouvre .4s var(--ease)}

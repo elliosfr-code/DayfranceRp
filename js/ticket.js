@@ -19,7 +19,7 @@
   function afficher(t) {
     const etat = t.etat !== "ouvert" ? "Fermé" : t.attend === "joueur" ? "Tu as une réponse" : "En attente d'une réponse";
     zone.innerHTML = `<a class="lien" href="#tickets">Mes tickets</a><div class="tk-tete"><div><h2>Ticket n° ${net(t.numero)}</h2><p class="doux">${net(t.objet)}, envoyé ${t.pour === "fondateur" ? "au fondateur" : "à l'équipe de modération"}</p></div><p class="etat${t.etat === "ouvert" ? "" : " ferme"}">${etat}</p></div>
-      <div class="tk-fil">${t.messages.map(m => `<article class="${m.staff ? "staff" : ""}"><p><b>${m.staff ? net(m.auteur) + ", staff" : "Toi"}</b><small>${quand(m.date)}</small></p><div>${net(m.texte)}</div></article>`).join("")}</div>
+      <div class="tk-fil">${t.messages.map(m => `<article class="${m.staff ? "staff" : ""}"><p><b>${m.staff ? net(m.auteur) + ", " + ["", "staff", "responsable", "co-fondateur", "fondateur"][m.staff] : "Toi"}</b><small>${quand(m.date)}</small></p><div>${net(m.texte)}</div></article>`).join("")}</div>
       ${t.etat === "ouvert" ? `<form class="formulaire" id="f-tk"><div class="champ"><label for="tk-message">Ta réponse</label><textarea id="tk-message" maxlength="1400" required></textarea></div><span class="erreur" role="alert"></span><button class="bouton" type="submit" style="margin-top:18px">Envoyer</button></form>` : `<p class="doux">Ce ticket est fermé. Si le problème revient, <a class="lien" href="communaute.html#contact">ouvres-en un nouveau</a>.</p>`}`;
     const f = $("#f-tk"); if (!f) return;
     const z = $("#tk-message"); z.value = brouillon; z.oninput = () => brouillon = z.value;

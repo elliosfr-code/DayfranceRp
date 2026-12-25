@@ -32,6 +32,8 @@ Tout arrive dans l'espace staff (`staff.html`). Les tickets « Fondateur » et l
 
 Tu les crées et tu les modifies dans l'espace staff, onglet Entreprises (fondateur seulement). Chaque patron ouvre ou ferme la sienne, et ses recrutements, depuis `patron.html`.
 
+Pour relier Discord, ajoute dans Cloudflare (Worker `dayfrance-auth`, Settings, Variables and Secrets) : `DISCORD_CLIENT_ID` et `DISCORD_CLIENT_SECRET` pour la connexion, `DISCORD_WEBHOOK` pour les annonces. Ne mets jamais ces clés dans les fichiers du site.
+
 ## Images
 
 Toutes les images du site sont des captures du jeu fournies par DAY FRANCE. Pour en changer une, garde le même nom de fichier dans `images/`.

@@ -44,6 +44,11 @@
       <div class="champ"><label for="st-login">Identifiant</label><input id="st-login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
       <div class="champ"><label for="st-mdp">Mot de passe</label><input id="st-mdp" name="password" type="password" autocomplete="current-password" required></div>
       <span class="erreur" role="alert">${net(message)}</span><button class="bouton" type="submit">Se connecter</button></form>`;
+    /* le bouton Discord apparaît seulement quand les clés sont réglées dans Cloudflare */
+    if (zone.dataset.espace === "patron") fetch(CONFIG.serveurStaff + "/discord/etat").then(r => r.json()).then(d => {
+      const f = $("#f-connexion"); if (!d.actif || !f || $("#st-discord")) return;
+      $(".champ", f).insertAdjacentHTML("beforebegin", `<a class="bouton" id="st-discord" href="${CONFIG.serveurStaff}/discord/connexion">Se connecter avec Discord</a><p class="doux st-ou">Ou avec un identifiant :</p>`); $("[type=submit]", f).classList.add("verre");
+    }).catch(() => {});
     $("#f-connexion").onsubmit = async e => {
       e.preventDefault(); const f = e.target, b = $("button", f); b.disabled = true;
       try {
@@ -330,7 +335,7 @@
     if (!entreprises) { v.innerHTML = `<p class="doux">Chargement…</p>`; try { [entreprises, comptes] = await Promise.all([api("/entreprises?full=1"), api("/comptes")]); } catch (x) { if (moi && onglet === "entreprises") v.innerHTML = `<p class="erreur">${net(x.message)}</p>`; return; } if (onglet !== "entreprises") return; }
     v.innerHTML = `${acces?.login ? `<div class="resultat st-acces"><h3>Accès de ${net(acces.name)}</h3><p>Copie ces informations et envoie-les au patron en message privé. Le mot de passe ne sera plus affiché ensuite.</p><pre>${net(accesTexte(acces))}</pre><button class="bouton" type="button" id="en-copier">Copier</button></div>` : ""}
       <div class="st-barre"><p class="doux">${entreprises.length} entreprise${entreprises.length > 1 ? "s" : ""}. Toi seul peux en créer, les modifier ou les supprimer.</p><button class="bouton petit" type="button" id="en-creer">Créer une entreprise</button></div>
-      ${entreprises.map(e => `<section class="st-ent"><div class="ent-tete">${logoEnt(e)}<div><h3>${net(e.nom)}</h3><p class="doux">${e.patron ? `Patron : ${net(e.patron)}` : "Pas de patron"}${e.patron && !e.compte ? ", sans accès" : ""}</p></div></div>${bascules(e)}<button type="button" class="st-suppr neutre" data-modifier="${net(e.id)}">Modifier</button></section>`).join("")}`;
+      ${entreprises.map(e => `<section class="st-ent"><div class="ent-tete">${logoEnt(e)}<div><h3>${net(e.nom)}</h3><p class="doux">${e.patron ? `Patron : ${net(e.patron)}` : "Pas de patron"}${e.discord ? `, Discord : ${net(e.discord)}${e.relie ? "" : " (pas encore connecté)"}` : e.patron && !e.compte ? ", sans accès" : ""}</p></div></div>${bascules(e)}<button type="button" class="st-suppr neutre" data-modifier="${net(e.id)}">Modifier</button></section>`).join("")}`;
     if (acces?.login) { $("#en-copier").onclick = () => copier(accesTexte(acces), $(".st-acces pre"), "Accès copié"); scrollTo({ top: $(".st-tete").getBoundingClientRect().top + scrollY - 100 }); }
     $("#en-creer").onclick = () => editerEntreprise({});
     $$("[data-modifier]", v).forEach(b => b.onclick = () => editerEntreprise(entreprises.find(e => e.id === b.dataset.modifier)));
@@ -358,7 +363,8 @@
         <div class="champ plein"><span class="st-label">Logo</span><div class="en-logo"><span id="en-apercu">${logoEnt(e.id ? e : { nom: "?" })}</span><label class="bouton verre petit" for="en-fichier">Choisir une image<input type="file" id="en-fichier" accept="image/*"></label>${e.logo ? `<button type="button" class="st-suppr" id="en-sans">Retirer le logo</button>` : ""}</div></div>
         <div class="champ plein"><label for="en-bio">Description</label><textarea id="en-bio" maxlength="600">${net(e.bio)}</textarea></div>
         <div class="champ"><label for="en-patron">Patron<span class="aide">Le nom affiché sur le site. Vide si personne.</span></label><input id="en-patron" maxlength="30" autocomplete="off" value="${net(e.patron)}"></div>
-        <div class="champ"><label for="en-compte">Accès du patron<span class="aide">Pour qu'il ouvre et ferme lui-même.</span></label><select id="en-compte"><option value="">Aucun accès</option><option value="+">Créer un nouvel accès</option>${comptes.map(c => `<option value="${net(c.login)}"${c.login === e.compte ? " selected" : ""}>${net(c.name)} (${net((ROLES[c.role] || c.role).toLowerCase())})</option>`).join("")}</select></div>
+        <div class="champ"><label for="en-discord">Discord du patron<span class="aide">Son nom d'utilisateur, pour se connecter sans mot de passe.</span></label><input id="en-discord" maxlength="33" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="jean.dupont" value="${net(e.discord)}"></div>
+        <div class="champ plein"><label for="en-compte">Accès avec un mot de passe<span class="aide">Seulement s'il n'utilise pas Discord.</span></label><select id="en-compte"><option value="">Aucun accès</option><option value="+">Créer un nouvel accès</option>${comptes.map(c => `<option value="${net(c.login)}"${c.login === e.compte ? " selected" : ""}>${net(c.name)} (${net((ROLES[c.role] || c.role).toLowerCase())})</option>`).join("")}</select></div>
         <div class="champ plein"><label class="case" for="en-reprendre"><input type="checkbox" id="en-reprendre"${e.reprendre ? " checked" : ""}><span>Afficher « Place libre » : l'entreprise cherche un patron</span></label></div></div>
         <span class="erreur" role="alert"></span><div class="boutons" style="margin-top:22px"><button class="bouton" type="submit">${e.id ? "Enregistrer" : "Créer l'entreprise"}</button>${e.id ? `<button type="button" class="st-suppr" id="en-suppr">Supprimer l'entreprise</button>` : ""}</div></form>`;
     scrollTo({ top: v.getBoundingClientRect().top + scrollY - 100 });
@@ -379,7 +385,7 @@
           acces = { login, name: nomPatron, role: "patron", password: motDePasse() }; comptes = await envoyer("/comptes", { action: "creer", ...acces });
           cpt.insertAdjacentHTML("beforeend", `<option value="${net(login)}">${net(nomPatron)} (patron)</option>`); cpt.value = login; f.acces = acces;
         }
-        entreprises = await envoyer("/entreprises", { id: e.id, nom: $("#en-nom").value, secteur: $("#en-secteur").value, bio: $("#en-bio").value, patron: nomPatron, compte: cpt.value, reprendre: $("#en-reprendre").checked, ...(logo === undefined ? {} : { logo }) });
+        entreprises = await envoyer("/entreprises", { id: e.id, nom: $("#en-nom").value, secteur: $("#en-secteur").value, bio: $("#en-bio").value, patron: nomPatron, compte: cpt.value, discord: $("#en-discord").value, reprendre: $("#en-reprendre").checked, ...(logo === undefined ? {} : { logo }) });
         vueEntreprises(f.acces); dire(e.id ? "Modifications enregistrées" : "Entreprise créée");
       } catch (m) { if (moi) { err.textContent = m.message; b.disabled = false; } }
     };
@@ -396,7 +402,17 @@
   }
 
   setInterval(() => { if (moi && !document.hidden && !espacePatron()) api("/service").then(s => { service = s; if (onglet === "service") { blocService(); blocHistorique(); } compter(); }).catch(() => {}); }, 60000);
+  /* retour de Discord : la clé de connexion est dans l'adresse, on la retire tout de suite */
+  const retour = location.hash.match(/^#discord-(ok\.)?([\w.-]+)$/); let motDiscord = "";
+  if (retour) {
+    history.replaceState(null, "", location.pathname);
+    if (retour[1]) try {
+      const p = JSON.parse(decodeURIComponent(escape(atob(retour[2].split(".")[0].replace(/-/g, "+").replace(/_/g, "/")))));
+      moi = { token: retour[2], login: p.login, name: p.name, role: p.role, fixe: true }; try { sessionStorage.setItem(CLE, JSON.stringify(moi)); } catch {}
+    } catch { moi = null; motDiscord = "La connexion avec Discord n'a pas marché, réessaie."; }
+    else { moi = null; motDiscord = { inconnu: "Ton compte Discord n'est relié à aucune entreprise. Demande au fondateur d'ajouter ton nom d'utilisateur.", annule: "Connexion annulée. Réessaie quand tu veux." }[retour[2]] || "La connexion avec Discord n'a pas marché, réessaie."; }
+  }
   const lien = location.hash.match(/^#installation-([\w-]{20,})$/);
   if (lien) { moi = null; installation(lien[1]); }
-  else moi?.token && moi.login ? ouvrir() : (moi = null, connexion());
+  else moi?.token && moi.login ? ouvrir() : (moi = null, connexion(motDiscord));
 }

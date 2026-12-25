@@ -28,6 +28,10 @@ Toute modification envoyée sur la branche `main` apparaît en ligne au bout d'u
 
 Tout arrive dans l'espace staff (`staff.html`). Les tickets « Fondateur » et les candidatures ne sont visibles que par le fondateur. Les candidatures s'effacent après 90 jours, les tickets 60 jours après le dernier message.
 
+## Entreprises
+
+Tu les crées et tu les modifies dans l'espace staff, onglet Entreprises (fondateur seulement). Chaque patron ouvre ou ferme la sienne, et ses recrutements, depuis `patron.html`.
+
 ## Images
 
 Toutes les images du site sont des captures du jeu fournies par DAY FRANCE. Pour en changer une, garde le même nom de fichier dans `images/`.

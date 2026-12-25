@@ -178,6 +178,35 @@
     $("#chercher").addEventListener("input", e => afficher(e.target.value));
   }
 
+  /* --- Entreprises : la liste vient du serveur, les patrons la tiennent à jour --- */
+  const logoEnt = e => e.logo ? `<img src="${CONFIG.serveurStaff}/entreprises/logo?id=${encodeURIComponent(e.id)}&amp;v=${e.maj}" alt="" loading="lazy" width="96" height="96">` : `<b aria-hidden="true">${net(e.nom[0].toUpperCase())}</b>`;
+  const lireEntreprises = async () => { const r = await fetch(CONFIG.serveurStaff + "/entreprises"); if (!r.ok) throw 0; return r.json(); };
+  const listeEnt = $("#entreprises");
+  if (listeEnt) {
+    let ents = [], vue = "toutes"; const f = $("#ent-filtres");
+    const VUES = { toutes: ["Toutes", () => true], ouvertes: ["Ouvertes", e => e.ouverte], recrutent: ["Qui recrutent", e => e.recrute], reprendre: ["Sans patron", e => e.reprendre] };
+    const etat = e => `<span class="etat${e.ouverte ? "" : " ferme"}">${e.ouverte ? "Ouvert" : "Fermé"}</span>`;
+    const rendre = () => {
+      f.innerHTML = Object.entries(VUES).map(([k, [n, t]]) => `<button type="button" data-vue="${k}" aria-pressed="${k === vue}">${n} <small>${ents.filter(t).length}</small></button>`).join("");
+      listeEnt.innerHTML = ents.filter(VUES[vue][1]).map(e => `<button type="button" class="ent" data-ent="${net(e.id)}"><span class="ent-logo">${logoEnt(e)}</span><span class="ent-nom"><strong>${net(e.nom)}</strong><small>${net(e.secteur)}</small></span><span class="ent-etats">${etat(e)}${e.recrute ? "<i>Recrute</i>" : ""}</span></button>`).join("") || `<p class="doux">${{ toutes: "Aucune entreprise pour le moment.", ouvertes: "Aucune entreprise n'est ouverte pour le moment.", recrutent: "Aucune entreprise ne recrute pour le moment.", reprendre: "Toutes les entreprises ont un patron." }[vue]}</p>`;
+    };
+    f.onclick = e => { const b = e.target.closest("button"); if (b) { vue = b.dataset.vue; rendre(); } };
+    listeEnt.onclick = x => {
+      const b = x.target.closest("[data-ent]"), e = b && ents.find(i => i.id === b.dataset.ent); if (!e) return;
+      const depuis = e.ouverte && e.depuis ? `, depuis ${new Date(e.depuis).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}` : "";
+      $(".contenu", fiche).innerHTML = `<div class="texte ent-fiche"><div class="ent-tete"><span class="ent-logo">${logoEnt(e)}</span><div><h2>${net(e.nom)}</h2><p class="doux">${net(e.secteur)}</p></div></div>
+        <dl><div><dt>Entreprise</dt><dd>${e.ouverte ? "Ouverte" : "Fermée"}${depuis}</dd></div><div><dt>Recrutement</dt><dd>${e.recrute ? "Ouvert" : "Fermé"}</dd></div>${e.patron || e.reprendre ? `<div><dt>Patron</dt><dd>${e.patron ? net(e.patron) : "Place libre"}</dd></div>` : ""}</dl>
+        ${e.bio ? `<p class="ent-bio">${net(e.bio)}</p>` : ""}${e.recrute ? `<a class="bouton" href="candidatures.html?entreprise=${encodeURIComponent(e.id)}#formulaire">Postuler</a>` : ""}</div>`;
+      fiche.setAttribute("aria-label", e.nom); fiche.showModal(); fiche.scrollTop = 0;
+    };
+    const charger = async () => {
+      try { ents = (await lireEntreprises()).sort((a, b) => b.ouverte - a.ouverte || b.recrute - a.recrute || a.nom.localeCompare(b.nom, "fr")); rendre(); }
+      catch { if (!ents.length) listeEnt.innerHTML = `<p class="doux">La liste ne s'affiche pas pour le moment. Recharge la page dans un instant.</p>`; }
+    };
+    listeEnt.innerHTML = `<p class="doux">Chargement…</p>`; charger();
+    setInterval(() => !document.hidden && charger(), 60000);
+  }
+
   /* --- Recrutements --- */
   const poles = $("#poles");
   if (poles) poles.innerHTML = POLES.map(p => {
@@ -266,8 +295,10 @@
   if (cand) {
     const choix = $("#choix-pole");
     choix.innerHTML = POLES.filter(p => p.ouvert && !CONFIG.formulaires.externes[p.id]).map(p => `<button type="button" data-postuler="${p.id}">${net(p.nom)}</button>`).join("");
+    let visee = null; /* entreprise choisie depuis la page Entreprises */
     const ouvrir = id => {
       const p = POLES.find(x => x.id === id); if (!p) return;
+      visee = null; $("#pour-entreprise").hidden = true;
       $$("button", choix).forEach(b => b.setAttribute("aria-pressed", b.dataset.postuler === id));
       memoire.ecrire("dayfrance-pole", id);
       formulaire(cand, {
@@ -275,7 +306,7 @@
         titre: () => p.services ? `Candidature : ${cand.elements.service.value}` : `Candidature : ${p.nom}`,
         envoi: async v => {
           const question = c => c === "situation" ? $('label[for="candidature-situation"] .aide').textContent : { dispo: "Disponibilités", experience: "Expérience", motivation: "Pourquoi toi ?" }[c];
-          await versServeur("/candidature", { type: p.services ? "services" : "staff", service: v.service || p.nom, discord: v.discord, age: Number(v.age), personnage: v.personnage, reponses: ["dispo", "experience", "motivation", "situation"].map(c => ({ q: question(c), r: v[c] })) });
+          await versServeur("/candidature", { type: p.services ? "services" : "staff", service: visee?.nom || v.service || p.nom, discord: v.discord, age: Number(v.age), personnage: v.personnage, reponses: ["dispo", "experience", "motivation", "situation"].map(c => ({ q: question(c), r: v[c] })) });
           return { titre: "Candidature envoyée", message: "Le fondateur va la lire. La réponse arrivera sur Discord : garde tes messages privés ouverts." };
         },
         accord: `J'ai lu le règlement de DAY FRANCE et mes réponses sont sincères.`,
@@ -305,6 +336,17 @@
     });
     const premier = $$("button", choix).map(b => b.dataset.postuler), garde = memoire.lire("dayfrance-pole");
     if (premier.length) ouvrir(premier.includes(garde) ? garde : premier[0]); else $("#formulaire").hidden = true;
+    /* lien « Postuler » d'une entreprise : le bon service est choisi d'avance */
+    const demandee = new URLSearchParams(location.search).get("entreprise");
+    if (demandee && premier.includes("services")) lireEntreprises().then(l => {
+      const e = l.find(x => x.id === demandee), mot = $("#pour-entreprise"); if (!e) return;
+      if (!e.recrute) { mot.textContent = `${e.nom} ne recrute pas en ce moment.`; mot.hidden = false; return; }
+      ouvrir("services"); visee = e;
+      const t = e.nom + " " + e.secteur, noms = Object.keys(POLES.find(p => p.id === "services").services);
+      const mots = [[/gendarm/i, /gendarm/i], [/police/i, /police/i], [/samu|ems\b|h[oô]pital/i, /ems/i], [/pompier/i, /pompier/i], [/avocat|juridi|justice/i, /justice/i], [/mairie/i, /mairie/i]].find(([a]) => a.test(t));
+      const s = cand.elements.service; s.value = noms.find(n => (mots ? mots[1] : /entreprise/i).test(n)) || ""; s.closest(".champ").hidden = !!s.value; question();
+      mot.textContent = `Candidature pour : ${e.nom}`; mot.hidden = false;
+    }).catch(() => {});
   }
   const contact = $("#contact-form");
   if (contact) formulaire(contact, {

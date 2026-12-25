@@ -10,12 +10,15 @@
   const net = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const zone = $("#staff"), CLE = "dfr_admin";
   const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-  const ROLES = { fondateur: "Fondateur", cofondateur: "Co-fondateur", responsable: "Responsable", staff: "Staff" };
+  const ROLES = { fondateur: "Fondateur", cofondateur: "Co-fondateur", responsable: "Responsable", staff: "Staff", patron: "Patron" };
   const CATEGORIES = ["Annonce", "Mise à jour", "Événement", "Nouveauté"];
   const IMAGES = ["facade", "equipe", "mairie", "pick-up", "boite-de-nuit", "parking", "paris"];
-  let moi = null, service = { actifs: [], moi: false, log: [] }, planning = [], articles = null, textes = null, comptes = null, nouveautes = { tickets: 0, candidatures: 0 }, onglet = "service", minuteurToast;
+  let moi = null, service = { actifs: [], moi: false, log: [] }, planning = [], articles = null, textes = null, comptes = null, nouveautes = { tickets: 0, candidatures: 0 }, entreprises = null, onglet = "service", minuteurToast;
   try { moi = JSON.parse(sessionStorage.getItem(CLE)); } catch {}
 
+  /* patron.html, ou un compte patron : seulement « Mon entreprise » */
+  const espacePatron = () => zone.dataset.espace === "patron" || moi?.role === "patron";
+  const depart = () => onglet = espacePatron() ? "patron" : "service";
   const fondateur = () => moi?.role === "fondateur", direction = () => ["fondateur", "cofondateur", "responsable"].includes(moi?.role);
   const dire = t => { const b = $("#toast"); b.textContent = t; b.classList.add("vu"); clearTimeout(minuteurToast); minuteurToast = setTimeout(() => b.classList.remove("vu"), 4200); };
   const duree = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
@@ -32,12 +35,12 @@
   }
   const envoyer = (chemin, corps) => api(chemin, { method: "POST", body: JSON.stringify(corps) });
   const enlever = (chemin, id) => api(`${chemin}?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-  function sortir(message = "") { moi = null; articles = textes = comptes = null; planning = []; onglet = "service"; try { sessionStorage.removeItem(CLE); } catch {} connexion(message); }
+  function sortir(message = "") { moi = null; articles = textes = comptes = entreprises = null; planning = []; onglet = "service"; try { sessionStorage.removeItem(CLE); } catch {} connexion(message); }
 
   /* --- Connexion --- */
   function connexion(message = "") {
     zone.innerHTML = `<form class="formulaire connexion" id="f-connexion">
-      <h2>Connexion</h2><p class="doux">Réservé à l'équipe. Utilise l'identifiant donné par le fondateur.</p>
+      <h2>Connexion</h2><p class="doux">${zone.dataset.espace === "patron" ? "Réservé aux patrons." : "Réservé à l'équipe."} Utilise l'identifiant donné par le fondateur.</p>
       <div class="champ"><label for="st-login">Identifiant</label><input id="st-login" name="login" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
       <div class="champ"><label for="st-mdp">Mot de passe</label><input id="st-mdp" name="password" type="password" autocomplete="current-password" required></div>
       <span class="erreur" role="alert">${net(message)}</span><button class="bouton" type="submit">Se connecter</button></form>`;
@@ -69,15 +72,17 @@
   }
 
   /* --- Cadre et onglets --- */
-  const ONGLETS = { service: ["Service", vueService], tickets: ["Tickets", () => vueTickets()], actus: ["Actualités", vueActus], reglement: ["Règlement staff", vueReglement], reponses: ["Réponses types", vueReponses], candidatures: ["Candidatures", () => vueCandidatures()], comptes: ["Comptes", () => vueComptes()] };
-  const RESERVES = ["candidatures", "comptes"]; /* le serveur refuse aussi ces données à tout autre compte que le fondateur */
+  const ONGLETS = { service: ["Service", vueService], tickets: ["Tickets", () => vueTickets()], actus: ["Actualités", vueActus], reglement: ["Règlement staff", vueReglement], reponses: ["Réponses types", vueReponses], candidatures: ["Candidatures", () => vueCandidatures()], entreprises: ["Entreprises", () => vueEntreprises()], patron: ["Mon entreprise", () => vuePatron()], comptes: ["Comptes", () => vueComptes()] };
+  const RESERVES = ["candidatures", "entreprises", "comptes"]; /* le serveur refuse aussi ces données à tout autre compte que le fondateur */
+  const visible = k => espacePatron() ? k === "patron" : k !== "patron" && (!RESERVES.includes(k) || fondateur());
   async function compter() {
+    if (espacePatron()) return;
     try { nouveautes = await api("/staff/nouveautes"); } catch { return; }
     for (const k of ["tickets", "candidatures"]) { const b = $(`[data-onglet=${k}]`); if (b) b.innerHTML = ONGLETS[k][0] + (nouveautes[k] ? `<span class="st-nb">${nouveautes[k]}</span>` : ""); }
   }
   function cadre() {
     zone.innerHTML = `<div class="st-tete"><p><b>${net(moi.name)}</b><span>${net(ROLES[moi.role] || moi.role)}</span></p><div class="boutons">${moi.fixe ? "" : `<button class="bouton verre petit" type="button" id="st-mdp-ouvrir">Changer mon mot de passe</button>`}<button class="bouton verre petit" type="button" id="st-sortir">Se déconnecter</button></div></div>
-      <div class="filtres" id="st-onglets">${Object.entries(ONGLETS).filter(([k]) => !RESERVES.includes(k) || fondateur()).map(([k, [n]]) => `<button type="button" data-onglet="${k}" aria-pressed="${k === onglet}">${n}</button>`).join("")}</div><div id="st-vue"></div>`;
+      <div class="filtres" id="st-onglets">${Object.entries(ONGLETS).filter(([k]) => visible(k)).map(([k, [n]]) => `<button type="button" data-onglet="${k}" aria-pressed="${k === onglet}">${n}</button>`).join("")}</div><div id="st-vue"></div>`;
     $("#st-sortir").onclick = () => sortir();
     if (!moi.fixe) $("#st-mdp-ouvrir").onclick = vueMotDePasse;
     $("#st-onglets").onclick = e => { const b = e.target.closest("button"); if (!b) return; onglet = b.dataset.onglet; $$("#st-onglets button").forEach(x => x.setAttribute("aria-pressed", x === b)); ONGLETS[onglet][1](); };
@@ -85,6 +90,7 @@
   }
   async function ouvrir() {
     zone.innerHTML = `<p class="doux">Chargement…</p>`;
+    depart(); if (espacePatron()) return cadre();
     try { [planning, service, textes] = await Promise.all([api("/planning"), api("/service"), api("/staff/textes")]); cadre(); }
     catch (x) { if (moi) { zone.innerHTML = `<p class="erreur">${net(x.message)}</p><div class="boutons" style="margin-top:18px"><button class="bouton" type="button" id="st-encore">Réessayer</button><button class="bouton verre" type="button" id="st-sortir">Se déconnecter</button></div>`; $("#st-encore").onclick = ouvrir; $("#st-sortir").onclick = () => sortir(); } }
   }
@@ -296,7 +302,88 @@
     $$("[data-suspendre]", v).forEach(b => b.onclick = () => { const c = comptes.find(x => x.login === b.dataset.suspendre); c.suspendu ? agir({ action: "reactiver", login: c.login }) : confirmer(b, () => agir({ action: "suspendre", login: c.login })); });
     $$("[data-compte]", v).forEach(b => b.onclick = () => confirmer(b, async () => { try { comptes = await enlever("/comptes", b.dataset.compte); vueComptes(); dire("Compte supprimé"); } catch (x) { if (moi) dire(x.message); } }));
   }
-  const accesTexte = a => `Espace staff DAY FRANCE\n${location.origin}${location.pathname}\nIdentifiant : ${a.login}\nMot de passe : ${a.password}`;
+  const accesTexte = a => `Espace ${a.role === "patron" ? "patron" : "staff"} DAY FRANCE\n${new URL(a.role === "patron" ? "patron.html" : "staff.html", location.href.split(/[?#]/)[0])}\nIdentifiant : ${a.login}\nMot de passe : ${a.password}`;
+
+  /* --- Entreprises --- */
+  const logoEnt = e => `<span class="ent-logo">${e.logo ? `<img src="${CONFIG.serveurStaff}/entreprises/logo?id=${encodeURIComponent(e.id)}&amp;v=${e.maj}" alt="" loading="lazy">` : `<b aria-hidden="true">${net(e.nom[0].toUpperCase())}</b>`}</span>`;
+  const bascules = e => `<div class="bascules"><button type="button" role="switch" aria-checked="${e.ouverte}" data-ent="${net(e.id)}" data-champ="ouverte"><span>Entreprise<b>${e.ouverte ? "Ouverte" : "Fermée"}</b></span><i></i></button><button type="button" role="switch" aria-checked="${e.recrute}" data-ent="${net(e.id)}" data-champ="recrute"><span>Recrutement<b>${e.recrute ? "Ouvert" : "Fermé"}</b></span><i></i></button></div>`;
+  function brancherBascules(liste, v) {
+    $$("[data-champ]", v).forEach(b => b.onclick = async () => {
+      const e = liste.find(x => x.id === b.dataset.ent), k = b.dataset.champ; b.disabled = true;
+      try {
+        const n = await envoyer("/espace-patron", { id: e.id, [k]: !e[k] }); e.ouverte = n.ouverte; e.recrute = n.recrute;
+        b.setAttribute("aria-checked", e[k]); $("b", b).textContent = k === "ouverte" ? (e[k] ? "Ouverte" : "Fermée") : (e[k] ? "Ouvert" : "Fermé");
+        dire(k === "ouverte" ? `${e.nom} est ${e[k] ? "ouverte" : "fermée"}` : `Recrutement ${e[k] ? "ouvert" : "fermé"} pour ${e.nom}`);
+      } catch (x) { if (moi) dire(x.message); }
+      b.disabled = false;
+    });
+  }
+  async function vuePatron() {
+    const v = $("#st-vue"); v.innerHTML = `<p class="doux">Chargement…</p>`; let l;
+    try { l = await api("/espace-patron"); } catch (x) { if (moi && onglet === "patron") v.innerHTML = `<p class="erreur">${net(x.message)}</p>`; return; }
+    if (onglet !== "patron") return;
+    v.innerHTML = l.map(e => `<section class="st-ent grand"><div class="ent-tete">${logoEnt(e)}<div><h2>${net(e.nom)}</h2><p class="doux">${net(e.secteur)}</p></div></div>${bascules(e)}</section>`).join("") + (l.length ? `<p class="doux">Le changement s'affiche tout de suite sur la page <a class="lien" href="entreprises.html">Entreprises</a>. Pense à fermer quand tu quittes le jeu.</p>` : `<p>Aucune entreprise n'est reliée à ton compte. Préviens le fondateur.</p>`);
+    brancherBascules(l, v);
+  }
+  async function vueEntreprises(acces) {
+    const v = $("#st-vue");
+    if (!entreprises) { v.innerHTML = `<p class="doux">Chargement…</p>`; try { [entreprises, comptes] = await Promise.all([api("/entreprises?full=1"), api("/comptes")]); } catch (x) { if (moi && onglet === "entreprises") v.innerHTML = `<p class="erreur">${net(x.message)}</p>`; return; } if (onglet !== "entreprises") return; }
+    v.innerHTML = `${acces?.login ? `<div class="resultat st-acces"><h3>Accès de ${net(acces.name)}</h3><p>Copie ces informations et envoie-les au patron en message privé. Le mot de passe ne sera plus affiché ensuite.</p><pre>${net(accesTexte(acces))}</pre><button class="bouton" type="button" id="en-copier">Copier</button></div>` : ""}
+      <div class="st-barre"><p class="doux">${entreprises.length} entreprise${entreprises.length > 1 ? "s" : ""}. Toi seul peux en créer, les modifier ou les supprimer.</p><button class="bouton petit" type="button" id="en-creer">Créer une entreprise</button></div>
+      ${entreprises.map(e => `<section class="st-ent"><div class="ent-tete">${logoEnt(e)}<div><h3>${net(e.nom)}</h3><p class="doux">${e.patron ? `Patron : ${net(e.patron)}` : "Pas de patron"}${e.patron && !e.compte ? ", sans accès" : ""}</p></div></div>${bascules(e)}<button type="button" class="st-suppr neutre" data-modifier="${net(e.id)}">Modifier</button></section>`).join("")}`;
+    if (acces?.login) { $("#en-copier").onclick = () => copier(accesTexte(acces), $(".st-acces pre"), "Accès copié"); scrollTo({ top: $(".st-tete").getBoundingClientRect().top + scrollY - 100 }); }
+    $("#en-creer").onclick = () => editerEntreprise({});
+    $$("[data-modifier]", v).forEach(b => b.onclick = () => editerEntreprise(entreprises.find(e => e.id === b.dataset.modifier)));
+    brancherBascules(entreprises, v);
+  }
+  /* le logo est réduit avant l'envoi, la transparence est gardée */
+  const versLogo = fichier => new Promise((ok, ko) => {
+    const im = new Image(), url = URL.createObjectURL(fichier); im.onerror = () => { URL.revokeObjectURL(url); ko(new Error("Ce fichier n'est pas une image lisible.")); };
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      for (const taille of [256, 192, 128]) {
+        const l = im.width || taille, h = im.height || taille, k = Math.min(1, taille / Math.max(l, h)), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(l * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        const d = c.toDataURL("image/webp", .88); if (d.length <= 145000) return ok(d);
+      }
+      ko(new Error("Image trop lourde, choisis-en une autre."));
+    };
+    im.src = url;
+  });
+  function editerEntreprise(e) {
+    const v = $("#st-vue"); let logo;
+    v.innerHTML = `<button type="button" class="st-retour">Toutes les entreprises</button><form class="formulaire" id="f-ent" style="margin-top:14px"><h2>${e.id ? `Modifier ${net(e.nom)}` : "Créer une entreprise"}</h2><div class="champs">
+        <div class="champ"><label for="en-nom">Nom</label><input id="en-nom" maxlength="60" autocomplete="off" value="${net(e.nom)}" required></div>
+        <div class="champ"><label for="en-secteur">Activité</label><input id="en-secteur" maxlength="40" autocomplete="off" placeholder="Garage, restaurant, transport…" value="${net(e.secteur)}"></div>
+        <div class="champ plein"><span class="st-label">Logo</span><div class="en-logo"><span id="en-apercu">${logoEnt(e.id ? e : { nom: "?" })}</span><label class="bouton verre petit" for="en-fichier">Choisir une image<input type="file" id="en-fichier" accept="image/*"></label>${e.logo ? `<button type="button" class="st-suppr" id="en-sans">Retirer le logo</button>` : ""}</div></div>
+        <div class="champ plein"><label for="en-bio">Description</label><textarea id="en-bio" maxlength="600">${net(e.bio)}</textarea></div>
+        <div class="champ"><label for="en-patron">Patron<span class="aide">Le nom affiché sur le site. Vide si personne.</span></label><input id="en-patron" maxlength="30" autocomplete="off" value="${net(e.patron)}"></div>
+        <div class="champ"><label for="en-compte">Accès du patron<span class="aide">Pour qu'il ouvre et ferme lui-même.</span></label><select id="en-compte"><option value="">Aucun accès</option><option value="+">Créer un nouvel accès</option>${comptes.map(c => `<option value="${net(c.login)}"${c.login === e.compte ? " selected" : ""}>${net(c.name)} (${net((ROLES[c.role] || c.role).toLowerCase())})</option>`).join("")}</select></div>
+        <div class="champ plein"><label class="case" for="en-reprendre"><input type="checkbox" id="en-reprendre"${e.reprendre ? " checked" : ""}><span>Afficher « Place libre » : l'entreprise cherche un patron</span></label></div></div>
+        <span class="erreur" role="alert"></span><div class="boutons" style="margin-top:22px"><button class="bouton" type="submit">${e.id ? "Enregistrer" : "Créer l'entreprise"}</button>${e.id ? `<button type="button" class="st-suppr" id="en-suppr">Supprimer l'entreprise</button>` : ""}</div></form>`;
+    scrollTo({ top: v.getBoundingClientRect().top + scrollY - 100 });
+    const f = $("#f-ent"), err = $(":scope > .erreur", f), patron = $("#en-patron"), cpt = $("#en-compte");
+    $(".st-retour", v).onclick = () => vueEntreprises();
+    patron.oninput = () => { if (patron.value.trim()) $("#en-reprendre").checked = false; };
+    $("#en-fichier").onchange = async x => { const fic = x.target.files[0]; if (!fic) return; try { logo = await versLogo(fic); $("#en-apercu").innerHTML = `<span class="ent-logo"><img src="${logo}" alt=""></span>`; err.textContent = ""; } catch (m) { err.textContent = m.message; } };
+    if (e.logo) $("#en-sans").onclick = x => { logo = ""; $("#en-apercu").innerHTML = logoEnt({ nom: e.nom }); x.target.remove(); };
+    if (e.id) { const b = $("#en-suppr"); b.onclick = () => confirmer(b, async () => { try { entreprises = await enlever("/entreprises", e.id); vueEntreprises(); dire("Entreprise supprimée"); } catch (x) { if (moi) dire(x.message); } }); }
+    f.onsubmit = async x => {
+      x.preventDefault(); const b = $("[type=submit]", f), nomPatron = patron.value.trim(); let acces = null; err.textContent = "";
+      if (cpt.value === "+" && nomPatron.length < 2) { err.textContent = "Écris le nom du patron pour créer son accès."; patron.focus(); return; }
+      b.disabled = true;
+      try {
+        if (cpt.value === "+") {
+          const base = (nomPatron.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, ".").replace(/[^a-z0-9._-]/g, "") || "patron").slice(0, 17).padEnd(3, "0");
+          let login = base, i = 2; while (comptes.some(c => c.login === login)) login = base + i++;
+          acces = { login, name: nomPatron, role: "patron", password: motDePasse() }; comptes = await envoyer("/comptes", { action: "creer", ...acces });
+          cpt.insertAdjacentHTML("beforeend", `<option value="${net(login)}">${net(nomPatron)} (patron)</option>`); cpt.value = login; f.acces = acces;
+        }
+        entreprises = await envoyer("/entreprises", { id: e.id, nom: $("#en-nom").value, secteur: $("#en-secteur").value, bio: $("#en-bio").value, patron: nomPatron, compte: cpt.value, reprendre: $("#en-reprendre").checked, ...(logo === undefined ? {} : { logo }) });
+        vueEntreprises(f.acces); dire(e.id ? "Modifications enregistrées" : "Entreprise créée");
+      } catch (m) { if (moi) { err.textContent = m.message; b.disabled = false; } }
+    };
+  }
 
   /* --- Changer son mot de passe --- */
   function vueMotDePasse() {
@@ -308,7 +395,7 @@
     $("#f-mdp").onsubmit = async e => { e.preventDefault(); const b = $("button", e.target); b.disabled = true; try { await envoyer("/mon-mot-de-passe", { ancien: $("#mp-ancien").value, nouveau: $("#mp-nouveau").value }); sortir("Mot de passe changé. Reconnecte-toi avec le nouveau."); } catch (x) { if (moi) { $(".erreur", e.target).textContent = x.message; b.disabled = false; } } };
   }
 
-  setInterval(() => { if (moi && !document.hidden) api("/service").then(s => { service = s; if (onglet === "service") { blocService(); blocHistorique(); } compter(); }).catch(() => {}); }, 60000);
+  setInterval(() => { if (moi && !document.hidden && !espacePatron()) api("/service").then(s => { service = s; if (onglet === "service") { blocService(); blocHistorique(); } compter(); }).catch(() => {}); }, 60000);
   const lien = location.hash.match(/^#installation-([\w-]{20,})$/);
   if (lien) { moi = null; installation(lien[1]); }
   else moi?.token && moi.login ? ouvrir() : (moi = null, connexion());

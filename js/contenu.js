@@ -63,12 +63,11 @@ const ACTUS = [
    Copie-colle une ligne pour ajouter un membre.
    --------------------------------------------------------------------- */
 const EQUIPE = [
-  { rang: "Fondateurs", role: "À l'origine du serveur.", membres: [
-    { pseudo: "Elliosfr", fonction: "Fondateur général", photo: "" },
-    { pseudo: "Enzo", fonction: "Co-fondateur", photo: "" }
+  { rang: "Fondateur", role: "À l'origine du serveur.", membres: [
+    { pseudo: "Elliosfr", fonction: "Fondateur général", photo: "" }
   ]},
-  { rang: "Responsable", role: "Gère le staff au quotidien.", membres: [
-    { pseudo: "", fonction: "Responsable du serveur", photo: "" }
+  { rang: "Responsable", role: "Suit les factions et le RP illégal.", membres: [
+    { pseudo: "Ghost laytix", fonction: "Responsable illégal", photo: "" }
   ]},
   { rang: "Administrateurs", role: "Entreprises, factions et sanctions.", membres: [
     { pseudo: "", fonction: "Administrateur", photo: "" },

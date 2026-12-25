@@ -11,9 +11,10 @@ Site statique : aucun serveur ni installation à prévoir. Ouvre `index.html` po
 | Réception des candidatures (Formspree) ou liens Google Forms | `js/config.js` |
 | Pseudos et photos de l'équipe | `js/contenu.js`, photos dans `images/equipe/` |
 | Actualités | depuis l'espace staff : `staff.html` |
-| Règlement staff, rappels, réponses types | `js/contenu.js`, tout en bas |
+| Règlement staff, rappels, réponses types | depuis l'espace staff, bouton Modifier (fondateur) |
 | Règlement et sanctions | `js/contenu.js`, partie REGLEMENT |
 | Recrutements ouverts ou fermés, âge minimum | `js/contenu.js`, partie POLES |
+| Comptes du staff | espace staff, onglet Comptes (fondateur) |
 | Couleurs du site | `css/style.css`, tout en haut |
 | Logo | `images/logo.webp`, `images/logo-petit.webp`, `images/icone.png` |
 

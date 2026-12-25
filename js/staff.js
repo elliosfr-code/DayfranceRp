@@ -1,6 +1,8 @@
 /* =====================================================================
    DAY FRANCE — espace staff
-   Connexion, service, planning, actualités, règlement staff.
+   Connexion, service, planning, actualités, règlement staff, comptes.
+   Le règlement staff et les réponses types ne sont pas dans les fichiers du
+   site : le serveur les envoie seulement après connexion.
    Les comptes et les droits sont vérifiés par le serveur (config.js).
    ===================================================================== */
 {
@@ -8,13 +10,13 @@
   const net = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const zone = $("#staff"), CLE = "dfr_admin";
   const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
-  const ROLES = { fondateur: "Fondateur", cofondateur: "Co-fondateur", staff: "Staff" };
+  const ROLES = { fondateur: "Fondateur", cofondateur: "Co-fondateur", responsable: "Responsable", staff: "Staff" };
   const CATEGORIES = ["Annonce", "Mise à jour", "Événement", "Nouveauté"];
   const IMAGES = ["facade", "equipe", "mairie", "pick-up", "boite-de-nuit", "parking", "paris"];
-  let moi = null, service = { actifs: [], moi: false, log: [] }, planning = [], articles = null, onglet = "service", minuteurToast;
+  let moi = null, service = { actifs: [], moi: false, log: [] }, planning = [], articles = null, textes = null, comptes = null, onglet = "service", minuteurToast;
   try { moi = JSON.parse(sessionStorage.getItem(CLE)); } catch {}
 
-  const direction = () => moi && (moi.role === "fondateur" || moi.role === "cofondateur");
+  const fondateur = () => moi?.role === "fondateur", direction = () => ["fondateur", "cofondateur", "responsable"].includes(moi?.role);
   const dire = t => { const b = $("#toast"); b.textContent = t; b.classList.add("vu"); clearTimeout(minuteurToast); minuteurToast = setTimeout(() => b.classList.remove("vu"), 4200); };
   const duree = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
   const heure = t => new Date(t).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -30,7 +32,7 @@
   }
   const envoyer = (chemin, corps) => api(chemin, { method: "POST", body: JSON.stringify(corps) });
   const enlever = (chemin, id) => api(`${chemin}?id=${encodeURIComponent(id)}`, { method: "DELETE" });
-  function sortir(message = "") { moi = null; articles = null; planning = []; try { sessionStorage.removeItem(CLE); } catch {} connexion(message); }
+  function sortir(message = "") { moi = null; articles = textes = comptes = null; planning = []; onglet = "service"; try { sessionStorage.removeItem(CLE); } catch {} connexion(message); }
 
   /* --- Connexion --- */
   function connexion(message = "") {
@@ -49,18 +51,36 @@
     };
   }
 
+  /* --- Lien à usage unique : le fondateur choisit son identifiant et son mot de passe --- */
+  function installation(code) {
+    history.replaceState(null, "", location.pathname);
+    zone.innerHTML = `<form class="formulaire connexion" id="f-install"><h2>Crée ton accès</h2><p class="doux">Ce lien ne marche qu'une fois. Choisis un mot de passe que tu n'utilises nulle part ailleurs.</p>
+      <div class="champ"><label for="in-login">Identifiant</label><input id="in-login" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></div>
+      <div class="champ"><label for="in-mdp">Mot de passe<span class="aide">10 caractères minimum</span></label><input id="in-mdp" type="password" autocomplete="new-password" minlength="10" maxlength="100" required></div>
+      <div class="champ"><label for="in-mdp2">Répète le mot de passe</label><input id="in-mdp2" type="password" autocomplete="new-password" maxlength="100" required></div>
+      <span class="erreur" role="alert"></span><button class="bouton" type="submit">Créer mon accès</button></form>`;
+    $("#f-install").onsubmit = async e => {
+      e.preventDefault(); const f = e.target, err = $(".erreur", f), b = $("button", f);
+      if ($("#in-mdp").value !== $("#in-mdp2").value) { err.textContent = "Les deux mots de passe sont différents."; return; }
+      b.disabled = true;
+      try { const r = await envoyer("/installation", { code, login: $("#in-login").value.trim(), password: $("#in-mdp").value }); connexion(); $("#st-login").value = r.login; dire("Accès créé, connecte-toi"); }
+      catch (x) { err.textContent = x.message; b.disabled = false; }
+    };
+  }
+
   /* --- Cadre et onglets --- */
-  const ONGLETS = { service: ["Service", vueService], actus: ["Actualités", vueActus], reglement: ["Règlement staff", vueReglement], reponses: ["Réponses types", vueReponses] };
+  const ONGLETS = { service: ["Service", vueService], actus: ["Actualités", vueActus], reglement: ["Règlement staff", vueReglement], reponses: ["Réponses types", vueReponses], comptes: ["Comptes", vueComptes] };
   function cadre() {
-    zone.innerHTML = `<div class="st-tete"><p><b>${net(moi.name)}</b><span>${net(ROLES[moi.role] || moi.role)}</span></p><button class="bouton verre petit" type="button" id="st-sortir">Se déconnecter</button></div>
-      <div class="filtres" id="st-onglets">${Object.entries(ONGLETS).map(([k, [n]]) => `<button type="button" data-onglet="${k}" aria-pressed="${k === onglet}">${n}</button>`).join("")}</div><div id="st-vue"></div>`;
+    zone.innerHTML = `<div class="st-tete"><p><b>${net(moi.name)}</b><span>${net(ROLES[moi.role] || moi.role)}</span></p><div class="boutons">${moi.fixe ? "" : `<button class="bouton verre petit" type="button" id="st-mdp-ouvrir">Changer mon mot de passe</button>`}<button class="bouton verre petit" type="button" id="st-sortir">Se déconnecter</button></div></div>
+      <div class="filtres" id="st-onglets">${Object.entries(ONGLETS).filter(([k]) => k !== "comptes" || fondateur()).map(([k, [n]]) => `<button type="button" data-onglet="${k}" aria-pressed="${k === onglet}">${n}</button>`).join("")}</div><div id="st-vue"></div>`;
     $("#st-sortir").onclick = () => sortir();
+    if (!moi.fixe) $("#st-mdp-ouvrir").onclick = vueMotDePasse;
     $("#st-onglets").onclick = e => { const b = e.target.closest("button"); if (!b) return; onglet = b.dataset.onglet; $$("#st-onglets button").forEach(x => x.setAttribute("aria-pressed", x === b)); ONGLETS[onglet][1](); };
     ONGLETS[onglet][1]();
   }
   async function ouvrir() {
     zone.innerHTML = `<p class="doux">Chargement…</p>`;
-    try { [planning, service] = await Promise.all([api("/planning"), api("/service")]); cadre(); }
+    try { [planning, service, textes] = await Promise.all([api("/planning"), api("/service"), api("/staff/textes")]); cadre(); }
     catch (x) { if (moi) { zone.innerHTML = `<p class="erreur">${net(x.message)}</p><div class="boutons" style="margin-top:18px"><button class="bouton" type="button" id="st-encore">Réessayer</button><button class="bouton verre" type="button" id="st-sortir">Se déconnecter</button></div>`; $("#st-encore").onclick = ouvrir; $("#st-sortir").onclick = () => sortir(); } }
   }
   /* un premier appui demande confirmation, le second supprime */
@@ -92,7 +112,7 @@
   }
   function vueService() {
     $("#st-vue").innerHTML = `<div class="st-duo" id="st-service"></div>
-      <div class="st-duo"><div class="st-liste"><h3>À garder en tête</h3><ul class="st-rappels">${RAPPELS_STAFF.map(r => `<li>${net(r)}</li>`).join("")}</ul></div>
+      <div class="st-duo"><div class="st-liste"><h3>À garder en tête</h3><ul class="st-rappels">${textes.rappels.map(r => `<li>${net(r)}</li>`).join("")}</ul></div>
       ${direction() ? `<div class="st-liste" id="st-histo"></div>` : `<div class="st-liste"><h3>Un doute ?</h3><p class="doux">Relis le règlement staff ou demande à un responsable avant de décider.</p></div>`}</div>
       <div id="st-planning"></div>`;
     blocService(); blocHistorique(); blocPlanning();
@@ -109,7 +129,7 @@
         <div class="champ"><label for="cr-debut">Début</label><input id="cr-debut" name="debut" type="time" required></div>
         <div class="champ"><label for="cr-fin">Fin</label><input id="cr-fin" name="fin" type="time" required></div>
         <div class="champ plein"><label for="cr-note">Note <span class="aide">Facultatif</span></label><input id="cr-note" name="note" maxlength="80"></div></div>
-        <span class="erreur" role="alert">${net(message)}</span><button class="bouton" type="submit" style="margin-top:22px">Ajouter au planning</button></form>` : `<p class="doux">Le planning est modifié par le fondateur.</p>`}`;
+        <span class="erreur" role="alert">${net(message)}</span><button class="bouton" type="submit" style="margin-top:22px">Ajouter au planning</button></form>` : `<p class="doux">Le planning est géré par la direction.</p>`}`;
     $$("[data-creneau]", z).forEach(b => b.onclick = () => confirmer(b, async () => { try { planning = await enlever("/planning", b.dataset.creneau); blocPlanning(); } catch (x) { if (moi) blocPlanning(x.message); } }));
     const f = $("#f-creneau"); if (f) f.onsubmit = async e => {
       e.preventDefault(); const v = f.elements;
@@ -144,7 +164,7 @@
         <div class="champ plein"><span class="st-label" id="ac-img">Image</span><div class="st-images" role="group" aria-labelledby="ac-img">${IMAGES.map((n, i) => `<button type="button" data-image="images/${n}.webp" aria-pressed="${!i}" aria-label="Capture ${i + 1}"><img src="images/${n}.webp" alt=""></button>`).join("")}<label class="st-fichier" for="ac-fichier">Ma photo<input type="file" id="ac-fichier" accept="image/*"></label></div></div></div>
         <span class="erreur" role="alert"></span><button class="bouton" type="submit" style="margin-top:22px">Publier</button></form>
       <h2 class="st-sous">Actualités publiées</h2><div class="st-articles">${articles.map(a => { const [c, t] = lireTitre(a.titre); return `<article>${a.image ? `<img src="${net(a.image)}" alt="" loading="lazy">` : "<span></span>"}<div><b>${net(t)}</b><small>${net(c)}, ${new Date(a.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}${a.auteur ? `, par ${net(a.auteur)}` : ""}</small></div>${direction() ? `<button type="button" class="st-suppr" data-article="${net(a.id)}">Supprimer</button>` : ""}</article>`; }).join("") || `<p class="doux">Rien de publié depuis l'espace staff pour l'instant.</p>`}</div>
-      ${direction() ? "" : `<p class="doux">Seul le fondateur peut supprimer une actualité.</p>`}`;
+      ${direction() ? "" : `<p class="doux">Seule la direction peut supprimer une actualité.</p>`}`;
     const f = $("#f-actu"), err = $(".erreur", f);
     const choisir = b => { $$(".st-images button, .st-fichier", f).forEach(x => x.setAttribute("aria-pressed", x === b)); };
     $("#ac-texte").oninput = e => $("#ac-compte").textContent = `${e.target.value.length} / 600`;
@@ -164,16 +184,81 @@
   }
 
   /* --- Règlement staff et réponses types --- */
+  const boutonModifier = () => fondateur() ? `<button class="bouton verre petit" type="button" id="st-modifier">Modifier</button>` : "";
   function vueReglement() {
     const ech = REGLEMENT.find(c => c.echelle)?.echelle || [];
-    $("#st-vue").innerHTML = `<div class="st-regles">${REGLEMENT_STAFF.map(c => `<section><h2>${net(c.titre)}</h2><ul>${c.regles.map(r => `<li>${net(r)}</li>`).join("")}</ul></section>`).join("")}</div>
+    $("#st-vue").innerHTML = `<div class="st-barre"><p class="doux">Visible seulement par le staff connecté.</p>${boutonModifier()}</div><div class="st-regles">${textes.reglement.map(c => `<section><h2>${net(c.titre)}</h2><ul>${c.regles.map(r => `<li>${net(r)}</li>`).join("")}</ul></section>`).join("")}</div>
       <h2 class="st-sous">Échelle des sanctions</h2><ol class="echelle">${ech.map((e, k) => `<li style="--p:${10 + k * 22}%;--l:${68 + k * 8}%"><b>${net(e.n)}</b><span>${net(e.d)}</span></li>`).join("")}</ol><a class="lien" href="reglement.html">Voir le règlement des joueurs</a>`;
+    if (fondateur()) $("#st-modifier").onclick = () => editer("reglement");
   }
   function vueReponses() {
-    $("#st-vue").innerHTML = `<p class="doux" style="margin-bottom:22px">Copie la réponse, puis adapte-la au ticket.</p><div class="st-reponses">${REPONSES_STAFF.map((r, i) => `<section><h3>${net(r.titre)}</h3><p>${net(r.texte)}</p><button class="bouton verre petit" type="button" data-copie="${i}">Copier</button></section>`).join("")}</div>`;
-    $$("[data-copie]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(REPONSES_STAFF[b.dataset.copie].texte); dire("Réponse copiée"); } catch { getSelection().selectAllChildren(b.previousElementSibling); dire("Texte sélectionné, copie-le"); } });
+    $("#st-vue").innerHTML = `<div class="st-barre"><p class="doux">Copie la réponse, puis adapte-la au ticket.</p>${boutonModifier()}</div><div class="st-reponses">${textes.reponses.map((r, i) => `<section><h3>${net(r.titre)}</h3><p>${net(r.texte)}</p><button class="bouton verre petit" type="button" data-copie="${i}">Copier</button></section>`).join("")}</div>`;
+    $$("[data-copie]").forEach(b => b.onclick = () => copier(textes.reponses[b.dataset.copie].texte, b.previousElementSibling, "Réponse copiée"));
+    if (fondateur()) $("#st-modifier").onclick = () => editer("reponses");
+  }
+  async function copier(texte, element, message) {
+    try { await navigator.clipboard.writeText(texte); dire(message); } catch { getSelection().selectAllChildren(element); dire("Texte sélectionné, copie-le"); }
+  }
+  /* modification par le fondateur : une règle par ligne */
+  function editer(quoi) {
+    const regl = quoi === "reglement", bloc = (t = "", x = "", i = Date.now()) => `<div class="champs st-bloc"><div class="champ plein"><label for="ed-t${i}">Titre</label><input id="ed-t${i}" data-titre maxlength="60" value="${net(t)}"></div><div class="champ plein"><label for="ed-x${i}">${regl ? "Règles (une par ligne)" : "Texte"}</label><textarea id="ed-x${i}" data-texte maxlength="${regl ? 6000 : 1500}">${net(x)}</textarea></div><button type="button" class="st-suppr">Retirer ce bloc</button></div>`;
+    $("#st-vue").innerHTML = `<form class="formulaire" id="f-textes"><h2>${regl ? "Modifier le règlement staff" : "Modifier les réponses types"}</h2>
+      ${regl ? `<div class="champ" style="margin-top:26px"><label for="ed-rappels">Rappels de la page Service (un par ligne)</label><textarea id="ed-rappels" maxlength="3000">${net(textes.rappels.join("\n"))}</textarea></div>` : ""}
+      <div id="ed-blocs">${(regl ? textes.reglement.map((c, i) => bloc(c.titre, c.regles.join("\n"), i)) : textes.reponses.map((c, i) => bloc(c.titre, c.texte, i))).join("")}</div>
+      <button class="bouton verre petit" type="button" id="ed-plus" style="margin-top:22px">Ajouter un bloc</button><span class="erreur" role="alert"></span>
+      <div class="boutons" style="margin-top:28px"><button class="bouton" type="submit">Enregistrer</button><button class="bouton verre" type="button" id="ed-annuler">Annuler</button></div></form>`;
+    const f = $("#f-textes"), retour = () => ONGLETS[onglet][1]();
+    $("#ed-plus").onclick = () => { $("#ed-blocs").insertAdjacentHTML("beforeend", bloc()); $("#ed-blocs").lastElementChild.querySelector("input").focus(); };
+    $("#ed-blocs").onclick = e => { const b = e.target.closest(".st-suppr"); if (b) confirmer(b, () => b.closest(".st-bloc").remove()); };
+    $("#ed-annuler").onclick = retour;
+    f.onsubmit = async e => {
+      e.preventDefault(); const b = $("[type=submit]", f); b.disabled = true;
+      const lignes = t => t.split("\n").map(x => x.trim()).filter(Boolean);
+      const blocs = $$(".st-bloc", f).map(z => ({ titre: $("[data-titre]", z).value.trim(), texte: $("[data-texte]", z).value.trim() })).filter(x => x.titre || x.texte);
+      if (blocs.some(x => !x.titre || !x.texte)) { $(".erreur", f).textContent = "Chaque bloc a besoin d'un titre et d'un texte."; b.disabled = false; return; }
+      const n = { ...textes, ...(regl ? { rappels: lignes($("#ed-rappels").value), reglement: blocs.map(x => ({ titre: x.titre, regles: lignes(x.texte) })) } : { reponses: blocs }) };
+      try { textes = await envoyer("/staff/textes", n); retour(); dire("Modifications enregistrées"); } catch (x) { if (moi) { $(".erreur", f).textContent = x.message; b.disabled = false; } }
+    };
+  }
+
+  /* --- Comptes (fondateur) --- */
+  const motDePasse = () => { const a = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", t = crypto.getRandomValues(new Uint32Array(15)); return [...t].map((n, i) => (i && i % 5 === 0 ? "-" : "") + a[n % a.length]).join(""); };
+  async function vueComptes(acces) {
+    const v = $("#st-vue");
+    if (!comptes) { v.innerHTML = `<p class="doux">Chargement…</p>`; try { comptes = await api("/comptes"); } catch (x) { if (moi && onglet === "comptes") v.innerHTML = `<p class="erreur">${net(x.message)}</p>`; return; } if (onglet !== "comptes") return; }
+    v.innerHTML = `${acces?.login ? `<div class="resultat st-acces"><h3>Accès de ${net(acces.name)}</h3><p>Copie ces informations et envoie-les en message privé. Le mot de passe ne sera plus affiché ensuite.</p><pre>${net(accesTexte(acces))}</pre><button class="bouton" type="button" id="cp-copier">Copier</button></div>` : ""}
+      <div class="st-comptes">${comptes.map(c => `<article><div><b>${net(c.name)}</b><small>${net(ROLES[c.role] || c.role)}, identifiant : ${net(c.login)}${c.suspendu ? " (suspendu)" : ""}</small></div><div class="boutons">${
+        c.login === moi.login ? "" : c.fixe ? `<button type="button" class="st-suppr${c.suspendu ? " neutre" : ""}" data-suspendre="${net(c.login)}">${c.suspendu ? "Réactiver" : "Suspendre"}</button>`
+        : `<button type="button" class="st-suppr neutre" data-mdp="${net(c.login)}">Nouveau mot de passe</button><button type="button" class="st-suppr" data-compte="${net(c.login)}">Supprimer</button>`}</div></article>`).join("")}</div>
+      <form class="formulaire" id="f-compte" style="margin-top:32px"><h2>Créer un compte</h2><p class="doux" style="margin-top:8px">Le mot de passe est créé tout seul. La personne pourra le changer après sa première connexion.</p><div class="champs">
+        <div class="champ"><label for="cp-nom">Pseudo</label><input id="cp-nom" name="nom" maxlength="30" autocomplete="off" required></div>
+        <div class="champ"><label for="cp-login">Identifiant</label><input id="cp-login" name="login" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sans accent ni espace" required></div>
+        <div class="champ plein"><label for="cp-role">Rôle</label><select id="cp-role" name="role"><option value="staff">Staff : service et actualités</option><option value="responsable">Responsable : gère aussi le planning et les suppressions</option></select></div></div>
+        <span class="erreur" role="alert"></span><button class="bouton" type="submit" style="margin-top:22px">Créer le compte</button></form>`;
+    if (acces?.login) $("#cp-copier").onclick = () => copier(accesTexte(acces), $(".st-acces pre"), "Accès copié");
+    const nom = $("#cp-nom"), log = $("#cp-login"); let libre = true;
+    nom.oninput = () => { if (libre) log.value = nom.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/\s+/g, ".").replace(/[^a-z0-9._-]/g, "").slice(0, 20); };
+    log.oninput = () => { libre = !log.value; };
+    const agir = async (corps, acces) => { try { comptes = await envoyer("/comptes", corps); vueComptes(acces); if (acces) scrollTo({ top: $(".st-tete").getBoundingClientRect().top + scrollY - 100 }); return true; } catch (x) { if (moi) { const e = $("#f-compte .erreur"); corps.action === "creer" ? e.textContent = x.message : dire(x.message); } } };
+    $("#f-compte").onsubmit = async e => { e.preventDefault(); const b = $("[type=submit]", e.target); b.disabled = true; const password = motDePasse(), c = { login: log.value.trim().toLowerCase(), name: nom.value.trim(), role: $("#cp-role").value }; if (!await agir({ action: "creer", ...c, password }, { ...c, password })) b.disabled = false; };
+    $$("[data-mdp]", v).forEach(b => b.onclick = () => confirmer(b, () => { const c = comptes.find(x => x.login === b.dataset.mdp), password = motDePasse(); agir({ action: "nouveau-mdp", login: c.login, password }, { ...c, password }); }));
+    $$("[data-suspendre]", v).forEach(b => b.onclick = () => { const c = comptes.find(x => x.login === b.dataset.suspendre); c.suspendu ? agir({ action: "reactiver", login: c.login }) : confirmer(b, () => agir({ action: "suspendre", login: c.login })); });
+    $$("[data-compte]", v).forEach(b => b.onclick = () => confirmer(b, async () => { try { comptes = await enlever("/comptes", b.dataset.compte); vueComptes(); dire("Compte supprimé"); } catch (x) { if (moi) dire(x.message); } }));
+  }
+  const accesTexte = a => `Espace staff DAY FRANCE\n${location.origin}${location.pathname}\nIdentifiant : ${a.login}\nMot de passe : ${a.password}`;
+
+  /* --- Changer son mot de passe --- */
+  function vueMotDePasse() {
+    $$("#st-onglets button").forEach(x => x.setAttribute("aria-pressed", "false")); onglet = "mdp";
+    $("#st-vue").innerHTML = `<form class="formulaire connexion" id="f-mdp"><h2>Changer mon mot de passe</h2>
+      <div class="champ"><label for="mp-ancien">Mot de passe actuel</label><input id="mp-ancien" type="password" autocomplete="current-password" required></div>
+      <div class="champ"><label for="mp-nouveau">Nouveau mot de passe<span class="aide">10 caractères minimum</span></label><input id="mp-nouveau" type="password" autocomplete="new-password" minlength="10" maxlength="100" required></div>
+      <span class="erreur" role="alert"></span><button class="bouton" type="submit">Changer</button></form>`;
+    $("#f-mdp").onsubmit = async e => { e.preventDefault(); const b = $("button", e.target); b.disabled = true; try { await envoyer("/mon-mot-de-passe", { ancien: $("#mp-ancien").value, nouveau: $("#mp-nouveau").value }); sortir("Mot de passe changé. Reconnecte-toi avec le nouveau."); } catch (x) { if (moi) { $(".erreur", e.target).textContent = x.message; b.disabled = false; } } };
   }
 
   setInterval(() => { if (moi && !document.hidden) api("/service").then(s => { service = s; if (onglet === "service") { blocService(); blocHistorique(); } }).catch(() => {}); }, 60000);
-  moi?.token ? ouvrir() : connexion();
+  const lien = location.hash.match(/^#installation-([\w-]{20,})$/);
+  if (lien) { moi = null; installation(lien[1]); }
+  else moi?.token && moi.login ? ouvrir() : (moi = null, connexion());
 }

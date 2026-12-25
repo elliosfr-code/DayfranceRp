@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://elliosfr-code.github.io/DayfranceRp/sitemap.xml

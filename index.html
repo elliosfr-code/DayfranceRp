@@ -1,508 +1,130 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<title>DAY FRANCE | Serveur Serious RP français sur Nova-Life</title>
+<meta name="description" content="DAY FRANCE est un serveur Serious Roleplay français sur Nova-Life: Amboise. Police, EMS, justice, entreprises : crée ton personnage et rejoins-nous.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BarcelonaRp – Serveur Serious RP sur Nova Life</title>
-<link rel="icon" href="images/logo.jpg">
-<meta name="description" content="BarcelonaRp, serveur Serious RP francophone sur Nova Life : entreprises, métiers, économie et communauté. Rejoignez-nous.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--nuit:#0b1526;--n2:#13233c;--ligne:#26395a;--txt:#e8ecf3;--doux:#9fb0c9;--bleu:#3b6ef0;--rouge:#e04a4a}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{margin:0;background:var(--nuit);color:var(--txt);font:400 1rem/1.6 "Public Sans",system-ui,sans-serif}
-h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,sans-serif;line-height:1.05;margin:0 0 .5em}
-a{color:inherit}:focus-visible{outline:3px solid var(--bleu);outline-offset:3px}
-header{position:fixed;inset:0 0 auto 0;z-index:20;background:linear-gradient(#0b1526ee,#0b152600);transition:background .3s}
-header.plein{background:#0b1526f2;border-bottom:1px solid var(--ligne)}
-.bar{max-width:1180px;margin:auto;padding:.8rem 1.2rem;display:flex;align-items:center;gap:1rem}
-.logo{font:800 1.3rem "Bricolage Grotesque",sans-serif;text-decoration:none;margin-right:auto}.logo{display:flex;align-items:center;gap:.6rem}.lg{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #ffffff40}.logo i{font-style:normal;color:var(--rouge)}
-nav{display:flex;gap:.1rem}nav a{padding:.4rem .75rem;border-radius:8px;text-decoration:none;color:#cbd6e8;font-weight:500;font-size:.95rem}nav a:hover{background:#ffffff14}
-.btn{display:inline-flex;align-items:center;gap:.5rem;border:0;border-radius:10px;padding:.75rem 1.3rem;font:600 .95rem "Public Sans",sans-serif;cursor:pointer;text-decoration:none;background:var(--bleu);color:#fff;transition:transform .15s,background .15s}
-.btn:hover{transform:translateY(-2px);background:#2f5fd8}.btn.sec{background:#ffffff14;border:1px solid #ffffff40}.btn.sm{padding:.45rem .9rem;font-size:.85rem}
-.moi{display:flex;align-items:center;gap:.5rem}.moi img{width:30px;height:30px;border-radius:50%}
-/* hero + diaporama */
-#hero{position:relative;min-height:100vh;display:grid;align-items:center;overflow:hidden}
-.slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s;transform:scale(1.04)}
-.slide.on{opacity:1;animation:zoom 9s linear forwards}
-@keyframes zoom{to{transform:scale(1.14)}}
-.slide.vide{background-color:#10203a}
-.slide.vide::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#050b16 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath fill='%23081222' d='M0 200V120h60V80h50v50h40V60h70v90h50V100h60v40h70V70h60v80h50V90h80v60h60V50h60v100h70V110h60v90z'/%3E%3C/svg%3E") bottom/100% 32% no-repeat}
-.slide.g0.vide{background-image:linear-gradient(160deg,#1b3b7a,#e0805a 90%)}.slide.g1.vide{background-image:linear-gradient(160deg,#0d1e3d,#3b6ef0 95%)}
-.slide.g2.vide{background-image:linear-gradient(160deg,#2a1230,#e04a4a 95%)}.slide.g3.vide{background-image:linear-gradient(160deg,#08201f,#2fa39a 95%)}
-#hero::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,#0b1526e6 25%,#0b152640 75%),linear-gradient(transparent 60%,var(--nuit))}
-.hc{position:relative;z-index:3;max-width:1180px;margin:auto;padding:6rem 1.2rem 5rem;width:100%}
-.badge{display:inline-flex;gap:.5rem;align-items:center;background:#ffffff14;border:1px solid #ffffff30;border-radius:99px;padding:.3rem .9rem;font-size:.9rem;margin-bottom:1.2rem}
-.badge b{width:9px;height:9px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px #3ddc8433}
-#hero h1{font-size:clamp(3rem,9vw,6.5rem);font-weight:800;margin-bottom:.2em}#hero h1 i{font-style:normal;color:var(--rouge)}
-#hero p.sub{font-size:1.2rem;color:#d3dcec;max-width:44ch}
-.cta{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.6rem 0 2.5rem}
-.stats{display:flex;gap:2.5rem;flex-wrap:wrap}.stats div{border-left:3px solid var(--rouge);padding-left:.9rem}
-.stats b{display:block;font:800 2rem "Bricolage Grotesque",sans-serif}.stats span{color:var(--doux);font-size:.9rem}
-.ctrl{position:absolute;z-index:4;right:1.2rem;bottom:1.6rem;display:flex;gap:.5rem;align-items:center}
-.ctrl button{width:42px;height:42px;border-radius:50%;border:1px solid #ffffff50;background:#0b152680;color:#fff;font-size:1.2rem;cursor:pointer}
-.pts{display:flex;gap:.4rem;margin-right:.6rem}.pts i{width:9px;height:9px;border-radius:50%;background:#ffffff50;cursor:pointer}.pts i.on{background:#fff;width:24px;border-radius:5px}
-/* sections */
-section.s{max-width:1180px;margin:auto;padding:5rem 1.2rem 1rem}
-section.s>h2{font-size:clamp(2rem,4vw,3rem)}section.s>.lead{color:var(--doux);max-width:60ch;margin:-.2rem 0 2rem;font-size:1.1rem}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
-.bloc{background:var(--n2);border:1px solid var(--ligne);border-radius:14px;padding:1.4rem;transition:transform .2s,border-color .2s}
-.bloc:hover{transform:translateY(-4px);border-color:var(--bleu)}.bloc h3{font-size:1.2rem}.bloc p{color:var(--doux);margin:.3rem 0}
-.ico{width:46px;height:46px;border-radius:12px;background:#3b6ef022;display:grid;place-items:center;margin-bottom:.9rem;color:#8fb0ff}
-.ico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tag{display:inline-block;font-size:.8rem;padding:.15rem .6rem;border-radius:99px;background:#1c3a2c;color:#7ce0a8;margin-top:.5rem}.tag.no{background:#3a2020;color:#f0a0a0}
-.mine{border-color:var(--bleu);box-shadow:0 0 0 1px var(--bleu)}
-/* galerie défilante */
-.marq{overflow:hidden;margin:0 -1.2rem;mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.piste{display:flex;gap:1rem;width:max-content;animation:defile 50s linear infinite}.marq:hover .piste{animation-play-state:paused}
-@keyframes defile{to{transform:translateX(-50%)}}
-.tuile{width:340px;height:210px;border-radius:14px;background-size:cover;background-position:center;position:relative;overflow:hidden;flex:none;border:1px solid var(--ligne)}
-.tuile span{position:absolute;left:0;right:0;bottom:0;padding:1.6rem .9rem .6rem;background:linear-gradient(transparent,#050b16e6);font-weight:600}
-.tuile.vide.g0{background-image:linear-gradient(160deg,#1b3b7a,#e0805a)}.tuile.vide.g1{background-image:linear-gradient(160deg,#0d1e3d,#3b6ef0)}.tuile.vide.g2{background-image:linear-gradient(160deg,#2a1230,#e04a4a)}.tuile.vide.g3{background-image:linear-gradient(160deg,#08201f,#2fa39a)}
-/* citoyen, étapes, équipe, faq */
-.carte{display:none;gap:1rem;align-items:center;background:#f3f1ec;color:#14203a;border-radius:14px;padding:1rem 1.2rem;margin-bottom:1.2rem;max-width:520px;border-top:8px solid;border-image:linear-gradient(90deg,#1f4fbf 33%,#fff 33% 66%,#e04a4a 66%) 1}
-.carte.on{display:flex}.carte img{width:70px;height:84px;object-fit:cover;border-radius:8px}.carte b{font-size:1.15rem}.carte small{display:block;color:#55627d}
-ol.etapes{list-style:none;counter-reset:e;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
-ol.etapes li{counter-increment:e;background:var(--n2);border:1px solid var(--ligne);border-radius:14px;padding:1.2rem}
-ol.etapes li::before{content:counter(e);display:block;font:800 2.4rem "Bricolage Grotesque",sans-serif;color:var(--rouge)}
-ol.etapes b{display:block}ol.etapes span{color:var(--doux);font-size:.95rem}
-.staff{text-align:center}.staff .av{width:72px;height:72px;border-radius:50%;margin:0 auto .7rem;background:linear-gradient(135deg,var(--bleu),var(--rouge));display:grid;place-items:center;font:800 1.5rem "Bricolage Grotesque",sans-serif}
-.staff small{color:#8fb0ff}
-details{background:var(--n2);border:1px solid var(--ligne);border-radius:12px;padding:.9rem 1.2rem;margin-bottom:.7rem;max-width:800px}
-summary{cursor:pointer;font-weight:600}details p{color:var(--doux);margin:.6rem 0 0}
-.appel{margin:5rem auto 0;max-width:1180px;padding:0 1.2rem}
-.appel>div{border-radius:20px;padding:3rem 2rem;text-align:center;background:linear-gradient(135deg,#1f3f8f,#3b6ef0 60%,#7a4fd8)}
-.appel h2{font-size:clamp(2rem,4vw,3rem)}.appel p{max-width:50ch;margin:0 auto 1.4rem;color:#e6ecff}
-footer{margin-top:4rem;border-top:1px solid var(--ligne);padding:1.6rem 1.2rem;text-align:center;color:var(--doux);font-size:.9rem}
-@media(max-width:820px){.bar{flex-wrap:wrap}nav{order:3;width:100%;overflow-x:auto}nav a{white-space:nowrap}#hero::before{background:linear-gradient(#0b1526cc,#0b1526cc),linear-gradient(transparent 60%,var(--nuit))}.tuile{width:260px;height:170px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slide.on,.piste{animation:none}}
-.log{max-width:420px;display:grid;gap:.8rem}.log label{display:grid;gap:.3rem;font-weight:500}
-input,select{background:#0b1526;border:1px solid var(--ligne);border-radius:10px;color:var(--txt);padding:.65rem .8rem;font:inherit;width:100%}
-.err{color:#ff9b9b;min-height:1.4em;margin:0}.top{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1.2rem}.top span{margin-right:auto}
-.plan{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:.6rem;overflow-x:auto;padding-bottom:.5rem}
-.jour{background:var(--n2);border:1px solid var(--ligne);border-radius:12px;padding:.7rem;min-height:120px}.jour h3{font-size:1rem;margin:0 0 .5rem}
-.cr{background:#3b6ef01f;border-left:3px solid var(--bleu);border-radius:6px;padding:.4rem .5rem;margin-bottom:.4rem;font-size:.88rem;position:relative}
-.cr b{display:block}.cr small{color:var(--doux)}.cr button{position:absolute;top:2px;right:4px;background:0;border:0;color:#ff9b9b;font-size:1.1rem;cursor:pointer}
-.ajout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-top:1.2rem;align-items:end}
-@media(max-width:820px){.plan{grid-template-columns:repeat(7,150px)}}
-[hidden]{display:none!important}#modal{position:fixed;inset:0;z-index:40;background:#050b16d9;display:grid;place-items:center;padding:1rem;overflow:auto}
-.mbox{background:var(--n2);border:1px solid var(--ligne);border-radius:16px;padding:1.5rem;max-width:720px;width:100%;max-height:92vh;overflow:auto}.mbox h2{font-size:1.6rem}.note{color:var(--doux);font-size:.9rem}
-.ipbox{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:-1rem 0 2rem;color:var(--doux)}.ipbox code{background:#0b1526cc;border:1px solid #ffffff30;border-radius:8px;padding:.35rem .7rem;color:#fff;font-size:1rem}
-.tag.warn{background:#3d2f10;color:#ffcf66}#jserr{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#7a1f1f;color:#fff;padding:.6rem 1rem;font:500 .85rem monospace}nav a[aria-current=page]{background:var(--n2);color:#fff;box-shadow:inset 0 -2px 0 var(--rouge)}
-.tabs{display:flex;gap:.5rem;margin-bottom:1.2rem;flex-wrap:wrap}.tabs button{background:var(--n2);border:1px solid var(--ligne);color:var(--txt);padding:.5rem 1rem;border-radius:99px;font:600 .9rem "Public Sans",sans-serif;cursor:pointer}.tabs button.on{background:var(--bleu);border-color:var(--bleu)}
-.ent-top{display:flex;gap:.9rem;align-items:center;margin-bottom:.6rem}.ent-top h3{margin:0}.logo-e{width:56px;height:56px;border-radius:12px;object-fit:cover;background:#0b1526;flex:none}
-.jrn-img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;margin-bottom:.7rem;background:#0b1526}
-.logo-e.ph{display:grid;place-items:center;font:800 1.4rem "Bricolage Grotesque",sans-serif;background:linear-gradient(135deg,var(--bleu),var(--rouge))}.tag+.tag{margin-left:.4rem}
-.rowent{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;background:var(--n2);border:1px solid var(--ligne);border-radius:12px;padding:.7rem 1rem;margin-bottom:.6rem}.rowent .grow{flex:1;min-width:160px}.rowent small{display:block;color:var(--doux)}.rowent .tag{margin:0}
-.fent{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:760px}.fent .large{grid-column:1/-1}.fent label{display:grid;gap:.3rem;font-weight:500}.fent .chk{display:flex;align-items:center;gap:.5rem;align-self:end}.fent .chk input{width:auto}
-.lg-zone{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:.4rem}
-textarea{background:#0b1526;border:1px solid var(--ligne);border-radius:10px;color:var(--txt);padding:.65rem .8rem;font:inherit;width:100%}
-@media(max-width:600px){.fent{grid-template-columns:1fr}}
-</style>
+<meta name="theme-color" content="#08090b">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="DAY FRANCE">
+<meta property="og:title" content="DAY FRANCE | Serveur Serious RP français sur Nova-Life"><meta property="og:description" content="DAY FRANCE est un serveur Serious Roleplay français sur Nova-Life: Amboise. Police, EMS, justice, entreprises : crée ton personnage et rejoins-nous.">
+<meta property="og:image" content="https://elliosfr-code.github.io/DayfranceRp/images/partage.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icone.png"><link rel="apple-touch-icon" href="images/icone.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="canonical" href="https://elliosfr-code.github.io/DayfranceRp/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGameServer", "name": "DAY FRANCE", "description": "DAY FRANCE est un serveur Serious Roleplay français sur Nova-Life: Amboise. Police, EMS, justice, entreprises : crée ton personnage et rejoins-nous.", "inLanguage": "fr", "game": {"@type": "VideoGame", "name": "Nova-Life: Amboise", "gamePlatform": "PC"}}</script>
+<!-- retour de connexion Steam et anciens liens : ils continuent dans espace.html -->
+<script>if(location.hash.startsWith("#/"))location.replace("espace.html"+location.hash)</script>
 </head>
 <body>
-<header id="haut"><div class="bar">
-  <a class="logo" href="#/" aria-label="DayFranceRp"><img src="images/logo.jpg" alt="" class="lg" onerror="this.style.display='none'">Day<i>France</i>Rp</a>
-  <nav aria-label="Navigation"><a href="#/">Accueil</a><a href="#/serveur">Le serveur</a><a href="#/galerie">Galerie</a><a href="#/entreprises">Entreprises</a><a href="#/rejoindre">Nous rejoindre</a><a href="#/equipe">Équipe</a><a href="#/journal">Journal</a><a href="#/faq">FAQ</a><a href="#/espace">Espace staff</a></nav>
-  <span id="compte"></span>
-</div></header>
-
-<section id="hero" data-page="/" aria-label="Présentation">
-  <div id="slides"></div>
-  <div class="hc">
-    <span class="badge"><b></b><span id="badge-txt">Serveur Serious RP · Nova Life</span></span>
-    <span class="badge" id="badge-staff" hidden style="margin-left:.5rem"><b></b><span></span></span>
-    <span class="badge" id="badge-joueurs" hidden style="margin-left:.5rem"><b></b><span></span></span>
-    <h1>Day<i>France</i>Rp</h1>
-    <p class="sub">Un roleplay sérieux, des entreprises vivantes et une communauté francophone qui écrit son histoire depuis plus de 5 ans d'expérience sur Nova Life.</p>
-    <div class="cta"><a class="btn" href="#/rejoindre">Nous rejoindre</a><a class="btn sec" id="d1" target="_blank" rel="noopener">Rejoindre le Discord</a></div>
-    <div class="ipbox"><span>IP du serveur Nova Life</span><code class="ip-txt"></code><button class="btn sec sm ip-copy" type="button">Copier</button></div>
-    <div class="stats">
-      <div><b id="st-j">—</b><span>joueurs en jeu</span></div>
-      <div><b id="st-m">—</b><span>membres Discord</span></div>
-      <div><b id="st-o">—</b><span>en ligne</span></div>
-      <div><b id="st-e">—</b><span>entreprises</span></div>
-      <div><b>5+</b><span>ans d'expérience</span></div>
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="entete"><nav class="verre" aria-label="Menu principal">
+  <a class="marque" href="index.html"><img src="images/logo-petit.webp" alt="" width="88" height="88"><span>DAY FRANCE</span></a>
+  <div class="menu" id="menu"><a href="index.html" aria-current="page">Accueil</a><a href="presentation.html">Présentation</a><a href="reglement.html">Règlement</a><a href="candidatures.html">Recrutement</a><a href="actualites.html">Actualités</a><a href="equipe.html">Équipe</a><a href="communaute.html">Communauté</a><a href="espace.html">Espace joueurs</a></div>
+  <a class="bouton petit" href="index.html#rejoindre">Rejoindre</a>
+  <button class="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+</nav></header>
+<main id="contenu">
+<section class="ouverture">
+  <img class="fond" src="images/accueil.webp" srcset="images/accueil-960.webp 960w, images/accueil.webp 1920w" sizes="(max-width:760px) 140vw, 100vw" width="1920" height="1080" fetchpriority="high" alt="La façade d'un bâtiment public éclairée en bleu, blanc et rouge, à la tombée de la nuit dans Nova-Life">
+  <div class="cadre">
+    <h1 aria-label="DAY FRANCE"><span><b>DAY</b></span><span><b>FRANCE</b></span></h1>
+    <div class="pied">
+      <div>
+        <p class="slogan">Du vrai RP, en français, sur Nova-Life.</p>
+        <div class="boutons"><a class="bouton" href="index.html#rejoindre">Rejoindre le serveur</a><a class="bouton verre" href="index.html#decouvrir">Découvrir DAY FRANCE</a></div>
+      </div>
+      <a class="breve verre" id="breve" href="actualites.html"><small>Actualités</small><strong>Toutes les nouvelles du serveur</strong></a>
     </div>
   </div>
-  <div class="ctrl"><div class="pts" id="pts"></div><button id="prec" aria-label="Photo précédente">‹</button><button id="suiv" aria-label="Photo suivante">›</button></div>
 </section>
 
-<section class="s" id="serveur" data-page="/serveur">
-  <h2>Le serveur</h2><p class="lead">DayFranceRp est un serveur Serious RP francophone sur Nova Life, fondé par un joueur actif sur le jeu depuis plus de 5 ans. Notre objectif : offrir une expérience de jeu cohérente, immersive et structurée, à la hauteur des attentes des joueurs exigeants.</p>
-  <p style="color:var(--doux);max-width:70ch;margin:-1rem 0 2rem">Ici, le roleplay passe avant tout. Chaque personnage a une histoire, chaque action a des conséquences, et chaque joueur contribue à un monde crédible et respectueux. Notre équipe veille au quotidien à ce que ce cadre soit maintenu, avec un règlement appliqué de façon claire et équitable pour tous.</p>
-  <div class="grille">
-    <div class="bloc"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Serious RP</h3><p>Un cadre strict et un règlement appliqué de façon équitable, avec une modération active et des sanctions justifiées.</p></div>
-    <div class="bloc"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/></svg></div><h3>Métiers et entreprises</h3><p>Forces de l'ordre, secours, commerces, concessions : des entreprises structurées, gérées par des patrons investis.</p></div>
-    <div class="bloc"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9 10v9M15 10v9M3 21h18"/></svg></div><h3>Économie et banque</h3><p>Une économie cohérente : banque, virements, historique des opérations et suivi des entreprises.</p></div>
-    <div class="bloc"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .6 3.2 2.4 3.5 5.2"/></svg></div><h3>Communauté active</h3><p>Un staff disponible et une équipe soudée, sur le jeu comme sur Discord, à l'écoute des joueurs.</p></div>
-    <div class="bloc"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 012-2h9l5 5v10a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 4v5h5M8 13h8M8 17h5"/></svg></div><h3>Journal de la ville</h3><p>Chaque semaine, l'équipe publie les actualités du serveur : suivez la vie de DayFranceRp dans l'onglet Journal.</p></div>
-    <div class="bloc"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div><h3>5 ans d'expérience</h3><p>Un fondateur qui joue à Nova Life depuis plus de 5 ans, pour un serveur pensé sur la durée.</p></div>
+<section class="bande intro" id="decouvrir">
+  <div class="cadre">
+    <div>
+      <h2>C'est quoi, DAY FRANCE ?</h2>
+      <p class="chapeau">DAY FRANCE est un serveur Serious RP sur Nova-Life: Amboise. Tu crées ton personnage, tu trouves un métier et tu joues son histoire avec les autres joueurs.</p>
+      <p class="doux">Police, EMS, justice, entreprises, agriculture, factions : tout est tenu par des joueurs. Débutant ou habitué, tu es le bienvenu tant que tu joues sérieusement.</p>
+      <p><a class="lien" href="presentation.html">En savoir plus sur le serveur</a></p>
+    </div>
+    <dl class="fiche">
+      <div><dt>Jeu</dt><dd>Nova-Life: Amboise</dd></div>
+      <div><dt>Prix du jeu</dt><dd>Gratuit sur Steam</dd></div>
+      <div><dt>Style</dt><dd>Serious Roleplay</dd></div>
+      <div><dt>Langue</dt><dd>Français</dd></div>
+      <div><dt>Nom en jeu</dt><dd data-nom-en-jeu>DAY FRANCE</dd></div>
+    </dl>
   </div>
 </section>
 
-<section class="s" id="galerie" data-page="/galerie">
-  <h2>Galerie</h2><p class="lead">Un aperçu de la vie sur DayFranceRp : notre ville, nos joueurs, nos moments forts.</p>
-  <p style="color:var(--doux);max-width:70ch;margin:-1rem 0 2rem">Ces images sont prises directement en jeu par notre communauté : patrouilles, interventions, scènes de vie quotidienne ou soirées entre joueurs. Elles donnent un aperçu fidèle de ce que vous pourrez vivre en nous rejoignant.</p>
-  <p class="err" id="diag" hidden></p>
-  <div class="marq"><div class="piste" id="piste"></div></div>
-  <p class="note" style="margin-top:1rem">Envie d'y figurer ? Partagez vos plus belles captures sur le Discord, l'équipe se fera un plaisir de les ajouter ici.</p>
+<section class="journee" aria-labelledby="t-journee">
+  <div class="ciel" aria-hidden="true">
+    <img src="images/parking.webp" alt="" loading="lazy" width="1251" height="815" style="--x:30%"><img id="ciel-midi" src="images/agriculteur.webp" alt="" loading="lazy" width="1204" height="673" style="--x:52%"><img id="ciel-soir" src="images/boite-de-nuit.webp" alt="" loading="lazy" width="1400" height="1127" style="--x:52%;--y:52%"><img id="ciel-nuit" src="images/equipe.webp" alt="" loading="lazy" width="1919" height="911" style="--x:16%;--y:20%">
+  </div>
+  <div class="cadre"><h2 id="t-journee">Une journée sur DAY FRANCE</h2><p>Change l'heure pour voir ce qui se passe en ville.</p></div>
+  <div class="cadre panneau verre">
+    <div class="horloge" id="horloge">22:00</div>
+    <div class="moment" id="moment"><h3></h3><p></p></div>
+    <div class="curseur"><input type="range" id="heure" min="6" max="29.9" step="any" value="22" aria-label="Heure de la journée"></div>
+    <div class="reperes curseur" id="reperes"></div>
+  </div>
 </section>
 
-<section class="s" id="entreprises" data-page="/entreprises">
-  <h2>Entreprises</h2><p class="lead">Les entreprises du serveur. Connectez votre compte Steam pour retrouver la vôtre.</p>
-  <div class="carte" id="carte"><img id="c-av" alt=""><div><b id="c-nom"></b><small id="c-sid"></small><small id="c-ent"></small><button class="btn sm" id="c-edit" type="button" hidden style="margin-top:.5rem">Ma fiche personnage</button></div></div>
-  <div id="patron-zone"></div>
-  <div class="grille" id="ent"></div>
+<section class="bande forts">
+  <div class="cadre">
+    <div class="tete"><h2>Ce que tu peux faire en ville</h2><p class="doux">Tu commences comme tout le monde, puis tu choisis ta voie. Rien ne t'empêche d'en changer plus tard.</p></div>
+    <div class="mosaique" role="group" aria-label="Activités en ville" tabindex="0">
+      <article class="scene g"><img src="images/pick-up.webp" alt="Un agriculteur et son pick-up chargé de paille, dans Nova-Life" loading="lazy" style="object-position:40% 50%"><div><h3>Travailler ou monter ta boîte</h3><p>Agriculteur, livreur, mécano, patron. Tu peux être embauché ou reprendre une entreprise.</p></div></article>
+      <article class="scene m"><img src="images/mairie.webp" alt="L'entrée de la mairie d'Amboise avec ses drapeaux, dans Nova-Life" loading="lazy"><div><h3>Mairie et justice</h3><p>Les papiers, les avocats et les audiences au tribunal.</p></div></article>
+      <article class="scene t uni bleue"><div><h3>Police et gendarmerie</h3><p>Patrouilles, contrôles, enquêtes, gardes à vue. L'entrée se fait sur candidature, avec une formation.</p><a class="bouton blanc petit" href="candidatures.html#services">Voir le recrutement</a></div></article>
+      <article class="scene t uni"><div><h3>EMS</h3><p>Accidents, malaises, transports à l'hôpital. On prend le temps de jouer les soins.</p><a class="bouton verre petit" href="candidatures.html#services">Voir le recrutement</a></div></article>
+      <article class="scene t"><img src="images/boite-de-nuit.webp" alt="Deux joueurs dansent en boîte de nuit, dans Nova-Life" loading="lazy" style="object-position:52% 100%"><div><h3>Sortir le soir</h3><p>Boîte de nuit, restos, soirées entre joueurs.</p></div></article>
+    </div>
+  </div>
 </section>
 
-<section class="s" id="rejoindre" data-page="/rejoindre">
-  <h2>Nous rejoindre</h2><p class="lead">Rejoindre DayFranceRp ne prend que quelques minutes. Voici comment procéder.</p>
-  <ol class="etapes">
-    <li><b>Posséder Nova Life</b><span>Le jeu doit être installé et à jour sur Steam.</span></li>
-    <li><b>Rejoindre le Discord</b><span>Annonces, support, règlement et candidatures s'y trouvent.</span></li>
-    <li><b>Lire le règlement</b><span>Indispensable pour évoluer sereinement en Serious RP.</span></li>
-    <li><b>Rejoindre le serveur</b><span>Dans Nova Life, cherchez « DayFranceRp » ou connectez-vous directement avec l'IP ci-dessous.</span></li>
-  </ol>
-  <div class="ipbox" style="margin:1.5rem 0 0"><span>IP du serveur</span><code class="ip-txt"></code><button class="btn sec sm ip-copy" type="button">Copier</button></div>
-  <p style="color:var(--doux);max-width:70ch">Une fois en jeu, connectez-vous avec votre compte Steam sur ce site pour créer votre personnage RP : il vous suffit d'indiquer son identité et de le compléter au fil de votre aventure.</p>
+<section class="bande sur-ardoise">
+  <div class="cadre">
+    <div class="titre-ligne"><h2>Dernières actualités</h2><a class="lien" href="actualites.html">Toutes les actualités</a></div>
+    <div class="une" id="une"></div>
+  </div>
 </section>
 
-<section class="s" id="journal" data-page="/journal">
-  <h2>Journal de la ville</h2><p class="lead">Les actualités officielles de DayFranceRp, publiées chaque semaine par l'équipe.</p>
-  <div id="journal-liste"><p class="lead">Chargement…</p></div>
+<section class="bande">
+  <div class="cadre deux">
+    <figure><img src="images/paris.webp" alt="Une voiture garée devant la tour Eiffel, dans Nova-Life" loading="lazy" width="642" height="358" style="aspect-ratio:16/10"></figure>
+    <div><h2>La communauté</h2>
+      <p>On se retrouve sur Discord pour les annonces, les recrutements, les tickets et pour discuter entre deux sessions.</p>
+      <p class="doux">Si tu débutes, passe dire bonjour : quelqu'un t'expliquera comment démarrer.</p>
+      <div class="boutons" style="margin-top:28px"><a class="bouton" data-lien="discord"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Rejoindre le Discord</a><a class="bouton verre" href="communaute.html">Tous nos réseaux</a></div>
+    </div>
+  </div>
 </section>
 
-<section class="s" id="equipe" data-page="/equipe">
-  <h2>L'équipe</h2><p class="lead">Ceux qui font vivre le serveur.</p>
-  <div class="grille" id="staff"></div>
+<section class="bande rejoindre" id="rejoindre">
+  <div class="cadre">
+    <div><h2>Rejoindre le serveur</h2><p>Voilà comment faire, du téléchargement à ta première connexion.</p><a class="bouton blanc" data-lien="discord"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Rejoindre le Discord</a></div>
+    <ol class="etapes">
+      <li><h3>Installe Nova-Life: Amboise</h3><p>Le jeu est gratuit sur PC. <a href="https://store.steampowered.com/app/885570" target="_blank" rel="noopener">Ouvrir la page Steam</a></p></li>
+      <li><h3>Rejoins le Discord</h3><p>Tu y trouveras les annonces, les tickets et de l'aide pour débuter.</p></li>
+      <li><h3>Lis le règlement</h3><p>Tout le monde doit l'avoir lu avant de jouer. <a href="reglement.html">Ouvrir le règlement</a></p></li>
+      <li><h3>Connecte-toi et crée ton personnage</h3><p>Dans la liste des serveurs du jeu, cherche <b data-nom-en-jeu>DAY FRANCE</b>.</p></li>
+    </ol>
+  </div>
 </section>
-
-<section class="s" id="faq" data-page="/faq">
-  <h2>FAQ</h2>
-  <details><summary>Le serveur est-il gratuit ?</summary><p>Oui, il suffit de posséder Nova Life sur Steam.</p></details>
-  <details><summary>Que veut dire Serious RP ?</summary><p>Un roleplay cohérent : votre personnage a une histoire et vos actions ont des conséquences.</p></details>
-  <details><summary>Pourquoi connecter mon compte Steam ?</summary><p>Pour afficher votre profil, votre entreprise et votre grade sur le site. Steam ne transmet que votre identifiant public.</p></details>
-  <details><summary>Comment rejoindre une entreprise ?</summary><p>Repérez celles qui recrutent puis postulez sur le Discord.</p></details>
-  <details><summary>Je suis sanctionné, que faire ?</summary><p>Ouvrez un ticket de support sur le Discord.</p></details>
-</section>
-
-<section class="s" id="espace" data-page="/espace">
-  <h2>Espace staff</h2><p class="lead">Accès réservé à l'équipe : connexion avec votre identifiant, puis planning du staff.</p>
-  <div id="espace-zone"></div>
-</section>
-
-<div class="appel" data-page="/"><div><h2>Prêt à écrire ton histoire ?</h2><p>Rejoins la communauté DayFranceRp et lance-toi dans l'aventure.</p><a class="btn sec" id="d2" target="_blank" rel="noopener">Rejoindre le Discord</a></div></div>
-<footer>DayFranceRp – serveur communautaire, non affilié à Nova Life ni à Valve.</footer>
-
-<div id="modal" hidden><div class="mbox" id="mbox"></div></div>
-<div id="jserr" hidden></div>
-<script>
-/* ====== À MODIFIER ====== */
-const CONFIG = {
-  DISCORD: "https://discord.gg/Wjzt8sEZYn",   // lien d'invitation
-  DISCORD_CODE: "Wjzt8sEZYn",                  // la partie après discord.gg/ (pour les compteurs)
-  WORKER: "https://dayfrance-auth.elliosfr.workers.dev",
-  SERVER_IP: "151.242.159.4",
-  SERVER_PORT: "2899",
-  // Vos captures d'écran : déposez-les dans le dossier images/ puis listez-les ici
-  PHOTOS: [
-    { img: "images/1.jpg", titre: "Le centre-ville au crépuscule" },
-    { img: "images/2.jpg", titre: "Balade devant la Tour Eiffel" },
-    { img: "images/3.jpg", titre: "Le staff devant la mairie" },
-    { img: "images/4.jpg", titre: "Rues et parking du village" },
-    { img: "images/5.jpg", titre: "Travail à la ferme" },
-    { img: "images/6.jpg", titre: "Soirée entre joueurs" }
-  ]
-};
-/* ======================== */
-const $ = s => document.querySelector(s);
-const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("#d1").href = $("#d2").href = CONFIG.DISCORD;
-addEventListener("scroll", () => $("#haut").classList.toggle("plein", scrollY > 30), {passive:true});
-
-addEventListener("error",e=>{ const b=document.getElementById("jserr"); if(b){ b.hidden=false; b.textContent="Erreur du site : "+e.message+" (ligne "+e.lineno+")"; } });
-addEventListener("unhandledrejection",e=>{ const b=document.getElementById("jserr"); if(b){ b.hidden=false; b.textContent="Erreur du site : "+(e.reason&&e.reason.message||e.reason); } });
-
-// ---- pages (une par catégorie)
-const TITRES={"/":"DayFranceRp – Serveur Serious RP sur Nova Life","/serveur":"Le serveur","/galerie":"Galerie","/entreprises":"Entreprises","/rejoindre":"Nous rejoindre","/equipe":"L'équipe","/journal":"Journal de la ville","/faq":"FAQ","/espace":"Espace staff"};
-function route(){
-  let p=location.hash.replace(/^#/,""); if(!TITRES[p]) p="/";
-  document.querySelectorAll("[data-page]").forEach(s=>s.hidden=s.dataset.page!==p);
-  document.querySelectorAll("nav a").forEach(a=>a.getAttribute("href")==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-  document.title=p==="/"?TITRES[p]:TITRES[p]+" · DayFranceRp"; scrollTo(0,0); }
-addEventListener("hashchange",route); route();
-</script>
-<script>
-// ---- diaporama + galerie (image manquante = décor de secours)
-const P = CONFIG.PHOTOS;
-$("#slides").innerHTML = P.map((p,i)=>`<div class="slide g${i%4}" role="img" aria-label="${esc(p.titre)}"></div>`).join("");
-$("#pts").innerHTML = P.map((_,i)=>`<i data-i="${i}"></i>`).join("");
-$("#piste").innerHTML = [...P,...P].map((p,i)=>`<div class="tuile g${i%4}"><span>${esc(p.titre)}</span></div>`).join("");
-const slides = [...document.querySelectorAll(".slide")], pts = [...document.querySelectorAll(".pts i")], tuiles = [...document.querySelectorAll(".tuile")];
-const manque=[];
-P.forEach((p,i)=>{ const l=[p.img,p.img.replace(/^images\//,""),"site/"+p.img]; let k=0; const im=new Image();
-  im.onload=()=>{ slides[i].style.backgroundImage=`url("${l[k]}")`; [tuiles[i],tuiles[i+P.length]].forEach(t=>t.style.backgroundImage=`url("${l[k]}")`); };
-  im.onerror=()=>{ if(++k<l.length){ im.src=l[k]; return; }
-    slides[i].classList.add("vide"); [tuiles[i],tuiles[i+P.length]].forEach(t=>t.classList.add("vide")); manque.push(p.img); console.warn("Photo introuvable :",p.img);
-    $("#diag").hidden=false; $("#diag").textContent="Photos introuvables ("+manque.join(", ")+") : vérifiez que le dossier images/ est bien envoyé sur GitHub, à côté de index.html."; };
-  im.src=l[0]; });
-let cur = 0, timer;
-function aller(n){ cur=(n+P.length)%P.length; slides.forEach((s,i)=>{ s.classList.remove("on"); if(i===cur){ void s.offsetWidth; s.classList.add("on"); } }); pts.forEach((d,i)=>d.classList.toggle("on",i===cur)); }
-function auto(){ clearInterval(timer); timer=setInterval(()=>aller(cur+1),6000); }
-$("#prec").onclick=()=>{aller(cur-1);auto();}; $("#suiv").onclick=()=>{aller(cur+1);auto();};
-$("#pts").onclick=e=>{ if(e.target.dataset.i){ aller(+e.target.dataset.i); auto(); } };
-aller(0); auto();
-
-fetch(CONFIG.WORKER+"/service/public").then(r=>r.json()).then(d=>{ if(typeof d.count==="number"){ $("#badge-staff").hidden=false; $("#badge-staff span").textContent=d.count?`${d.count} staff en service`:"Aucun staff en service"; } }).catch(()=>{});
-</script>
-<script>
-// ---- compteurs Discord
-fetch(`https://discord.com/api/v9/invites/${CONFIG.DISCORD_CODE}?with_counts=true`).then(r=>r.json()).then(d=>{
-  if (d.approximate_member_count){ $("#st-m").textContent=d.approximate_member_count.toLocaleString("fr-FR"); $("#st-o").textContent=d.approximate_presence_count.toLocaleString("fr-FR"); $("#badge-txt").textContent=`${d.approximate_presence_count} joueurs en ligne sur le Discord`; }
-}).catch(()=>{});
-
-</script>
-<script>
-// ---- session Steam
-function lire(t){ try{ const p=JSON.parse(decodeURIComponent(escape(atob(t.split(".")[0].replace(/-/g,"+").replace(/_/g,"/"))))); return p.exp*1000>Date.now()?p:null; }catch{ return null; } }
-if (location.hash.startsWith("#/auth/")){ const t=location.hash.slice(7); if(lire(t)) try{ localStorage.setItem("dfr_token",t); }catch{} history.replaceState(null,"",location.pathname+"#/entreprises"); }
-const tok = (()=>{ try{ return localStorage.getItem("dfr_token"); }catch{ return null; } })(), S = tok ? lire(tok) : null;
-$("#compte").innerHTML = S ? `<span class="moi">${S.avatar?`<img src="${esc(S.avatar)}" alt="">`:""}<button class="btn sec sm" id="out">${esc(S.name)} · Déconnexion</button></span>` : `<a class="btn sm" href="${esc(CONFIG.WORKER)}/login">Connexion Steam</a>`;
-if (S) $("#out").onclick=()=>{ try{ localStorage.removeItem("dfr_token"); }catch{} location.hash="#/"; location.reload(); };
-
-</script>
-<script>
-// ---- joueurs en ligne, adresse du serveur, fiche personnage, reprise, espace patron
-let PERSO=null;
-const wOk=()=>!CONFIG.WORKER.includes("VOTRE-COMPTE");
-const hdr=()=>({"Content-Type":"application/json",Authorization:"Bearer "+tok});
-document.querySelectorAll(".ip-txt").forEach(e=>e.textContent=CONFIG.SERVER_IP+":"+CONFIG.SERVER_PORT);
-document.querySelectorAll(".ip-copy").forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(CONFIG.SERVER_IP+":"+CONFIG.SERVER_PORT); b.textContent="Copié !"; }catch{ b.textContent="Copiez-la à la main"; } setTimeout(()=>b.textContent="Copier",2000); });
-async function majJoueurs(){
-  if(!wOk()) return;
-  try{ const d=await (await fetch(CONFIG.WORKER+"/joueurs")).json(); const bj=$("#badge-joueurs");
-    bj.hidden=false; bj.querySelector("span").textContent=d.online?`${d.joueurs}/${d.max} joueurs en ligne`:"Serveur hors ligne ou non listé";
-    bj.querySelector("b").style.background=d.online?"#3ddc84":"#8a8f99"; bj.querySelector("b").style.boxShadow=d.online?"0 0 0 4px #3ddc8433":"none";
-    $("#st-j").textContent=d.online?`${d.joueurs}/${d.max}`:"—";
-  }catch{} }
-majJoueurs(); setInterval(majJoueurs,30000);
-
-function openModal(html){ $("#mbox").innerHTML=html; $("#modal").hidden=false;
-  const c=$("#m-close"); if(c) c.onclick=closeModal;
-  const o=$("#m-out"); if(o) o.onclick=()=>{ try{ localStorage.removeItem("dfr_token"); }catch{} location.hash="#/"; location.reload(); }; }
-function closeModal(){ $("#modal").hidden=true; $("#mbox").innerHTML=""; }
-async function envoyer(path,body){ const r=await fetch(CONFIG.WORKER+path,{method:"POST",headers:hdr(),body:JSON.stringify(body)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||("Erreur du serveur (code "+r.status+")")); return d; }
-
-function formPerso(edit){
-  const p=PERSO||{}, L=edit?" disabled":"", v=k=>esc(p[k]||"");
-  openModal(`<h2>${edit?"Ma fiche personnage":"Créez votre personnage RP"}</h2><p class="note">${edit?"Le nom, la naissance et le sexe ne se modifient qu'avec l'accord du staff.":"Avant d'aller plus loin, créez le personnage que vous jouerez sur DayFranceRp. Ces informations sont celles de votre citoyen."}</p>
-  <form id="f-perso" class="fent">
-  <label>Prénom RP<input name="prenom" maxlength="30" required value="${v("prenom")}"${L}></label>
-  <label>Nom RP<input name="nom" maxlength="30" required value="${v("nom")}"${L}></label>
-  <label>Date de naissance RP<input name="naissance" type="date" min="1925-01-01" max="2010-12-31" required value="${v("naissance")}"${L}></label>
-  <label>Lieu de naissance<input name="lieuNaissance" maxlength="40" required value="${v("lieuNaissance")}"${L}></label>
-  <label>Sexe<select name="sexe"${L}>${["Homme","Femme","Autre"].map(s=>`<option${p.sexe===s?" selected":""}>${s}</option>`).join("")}</select></label>
-  <label>Nationalité<input name="nationalite" maxlength="30" required value="${esc(p.nationalite||"Française")}"${L}></label>
-  <label>Lieu de résidence RP<input name="residence" maxlength="60" required placeholder="Ex : Amboise, rue de la Mairie" value="${v("residence")}"></label>
-  <label>Profession / métier RP<input name="profession" maxlength="40" value="${v("profession")}"></label>
-  <label class="large">Histoire du personnage (facultatif)<textarea name="histoire" maxlength="500" rows="4">${v("histoire")}</textarea></label>
-  <p class="err large" id="perso-err"></p>
-  <div class="large"><button class="btn">${edit?"Enregistrer":"Créer mon personnage"}</button> ${edit?`<button type="button" class="btn sec" id="m-close">Annuler</button>`:`<button type="button" class="btn sec" id="m-out">Me déconnecter</button>`}</div></form>`);
-  $("#f-perso").onsubmit=async ev=>{ ev.preventDefault(); const e=ev.target.elements, o={}; ["prenom","nom","naissance","lieuNaissance","sexe","nationalite","residence","profession","histoire"].forEach(k=>o[k]=e[k].value);
-    try{ PERSO=await envoyer("/mon-personnage",o); closeModal(); if(typeof renderEnt==="function") renderEnt(); }catch(x){ $("#perso-err").textContent=x.message; } };
-}
-async function chargePerso(){
-  if(!S||!wOk()) return;
-  try{ const r=await fetch(CONFIG.WORKER+"/mon-personnage",{headers:hdr()}); if(r.ok){ const d=await r.json(); if(d.prenom) PERSO=d; else formPerso(false); } }catch{}
-  if(typeof renderEnt==="function") renderEnt(); }
-$("#c-edit").onclick=()=>formPerso(true);
-
-function formReprise(id){
-  const e=ENT.find(x=>x.id===id); if(!e) return;
-  openModal(`<h2>Reprise de ${esc(e.nom)}</h2><p class="note">Expliquez pourquoi vous voulez reprendre cette entreprise. Le patron et le staff verront votre candidature.</p><form id="f-rep" class="log" style="max-width:none"><label>Votre message<textarea name="message" maxlength="300" rows="4" required></textarea></label><p class="err" id="rep-err"></p><div><button class="btn">Envoyer ma candidature</button> <button type="button" class="btn sec" id="m-close">Annuler</button></div></form>`);
-  $("#f-rep").onsubmit=async ev=>{ ev.preventDefault(); try{ await envoyer("/reprise",{ent:id,message:ev.target.elements.message.value}); closeModal(); alert("Candidature envoyée !"); }catch(x){ $("#rep-err").textContent=x.message; } };
-}
-$("#ent").addEventListener("click",ev=>{ const b=ev.target.closest("[data-rep]"); if(b) formReprise(b.dataset.rep); });
-
-async function renderPatron(){
-  const z=$("#patron-zone"); if(!z) return;
-  const e=MIEN&&MIEN.patron?ENT.find(x=>x.id===MIEN.id):null;
-  if(!e){ z.innerHTML=""; return; }
-  const bt=(k,on,a,b)=>`<button class="btn sm${on?"":" sec"}" data-p="${k}" type="button">${on?a:b}</button>`;
-  z.innerHTML=`<div class="bloc mine" style="margin-bottom:1rem"><h3>Gérer mon entreprise : ${esc(e.nom)}</h3><p>Vous êtes ${esc(MIEN.grade)}. Ces réglages sont visibles par tous les citoyens.</p>
-  <div style="display:flex;gap:.6rem;flex-wrap:wrap">${bt("statut",e.statut!=="fermee","Ouverte · Fermer","Fermée · Ouvrir")}${bt("recrutement",!!e.recrutement,"Recrutement ouvert · Fermer","Recrutement fermé · Ouvrir")}${bt("aReprendre",!!e.aReprendre,"À reprendre · Retirer","Mettre à reprendre")}</div>
-  <p class="err" id="p-err"></p><div id="cands"></div></div>`;
-  z.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.p, o={};
-    if(k==="statut") o.statut=e.statut==="fermee"?"ouverte":"fermee"; if(k==="recrutement") o.recrutement=!e.recrutement; if(k==="aReprendre") o.aReprendre=!e.aReprendre;
-    try{ Object.assign(e,await envoyer("/patron/entreprise",o)); renderEnt(); }catch(x){ $("#p-err").textContent=x.message; } });
-  try{ const l=await (await fetch(CONFIG.WORKER+"/patron/reprises",{headers:hdr()})).json();
-    if(Array.isArray(l)&&l.length&&$("#cands")) $("#cands").innerHTML=`<h3 style="margin-top:1rem">Candidatures à la reprise (${l.length})</h3>`+l.map(c=>`<p><b>${esc(c.nom)}</b> · ${new Date(c.date).toLocaleDateString("fr-FR")}<br><small>${esc(c.message)}</small></p>`).join(""); }catch{}
-}
-chargePerso();
-
-// ---- journal de la ville (lecture publique)
-function fmtDate(t){ return new Date(t).toLocaleDateString("fr-FR",{day:"2-digit",month:"long",year:"numeric"}); }
-async function chargeJournal(){
-  const z=$("#journal-liste"); if(!z) return;
-  try{
-    if(CONFIG.WORKER.includes("VOTRE-COMPTE")) throw new Error("Le journal n'est pas encore configuré.");
-    const l=await (await fetch(CONFIG.WORKER+"/journal")).json();
-    z.innerHTML=l.length?`<div class="grille">`+l.map(a=>`<article class="bloc jrn-carte">${a.image?`<img class="jrn-img" src="${esc(a.image)}" alt="${esc(a.titre)}">`:""}<h3>${esc(a.titre)}</h3><small class="note">${fmtDate(a.date)} · ${esc(a.auteur)}</small>${a.texte?`<p style="white-space:pre-wrap;margin-top:.4rem">${esc(a.texte)}</p>`:""}</article>`).join("")+`</div>`:`<p class="lead">Aucun article pour le moment. Revenez bientôt !</p>`;
-  }catch(x){ z.innerHTML=`<p class="err">${esc(x.message)}</p>`; }
-}
-chargeJournal();
-</script>
-<script>
-// ---- entreprises + équipe (données JSON)
-const json = u => fetch(u).then(r=>r.json());
-let ENT=[], MIEN=null;
-function carteEnt(e){ const ouv=e.statut!=="fermee";
-  return `<article class="bloc${MIEN&&MIEN.id===e.id?" mine":""}"><div class="ent-top">${e.logo?`<img class="logo-e" src="${esc(e.logo)}" alt="Logo ${esc(e.nom)}">`:`<div class="logo-e ph">${esc((e.nom||"?")[0])}</div>`}<div><h3>${esc(e.nom)}</h3><small style="color:var(--doux)">${esc(e.secteur)}</small></div></div><p>${esc(e.bio||e.description)}</p><span class="tag${ouv?"":" no"}">${ouv?"Ouverte":"Fermée"}</span><span class="tag${e.recrutement?"":" no"}">${e.recrutement?"Recrute":"Recrutement fermé"}</span>${e.aReprendre?`<span class="tag warn">À reprendre</span>`:""}${e.aReprendre?(S&&PERSO?`<p><button class="btn sm" data-rep="${esc(e.id)}" type="button">Postuler à la reprise</button></p>`:`<p class="note">Connectez-vous avec Steam pour postuler à la reprise.</p>`):""}</article>`; }
-function renderEnt(){
-  $("#st-e").textContent=ENT.length;
-  const ord=[...ENT].sort((a,b)=>(a.statut==="fermee")-(b.statut==="fermee")||String(a.nom).localeCompare(b.nom));
-  $("#ent").innerHTML=ord.map(carteEnt).join("")||`<p class="lead">Aucune entreprise pour le moment.</p>`;
-  if(S){ $("#carte").classList.add("on"); $("#c-av").src=S.avatar||""; $("#c-nom").textContent=PERSO?PERSO.prenom+" "+PERSO.nom:S.name; $("#c-sid").textContent="Steam : "+S.name+" · "+S.sid; $("#c-ent").textContent=MIEN?`${MIEN.nom} – ${MIEN.grade}`:"Aucune entreprise liée à ce compte"; $("#c-edit").hidden=!PERSO; } if(typeof renderPatron==="function") renderPatron(); }
-async function chargeEnt(){
-  const okW=!CONFIG.WORKER.includes("VOTRE-COMPTE");
-  try{ if(!okW) throw 0; const r=await fetch(CONFIG.WORKER+"/entreprises"); if(!r.ok) throw 0; ENT=await r.json(); }
-  catch{ try{ ENT=await (await fetch("data/entreprises.json")).json(); }catch{ ENT=[]; } }
-  if(S&&okW){ try{ const r=await fetch(CONFIG.WORKER+"/mon-entreprise",{headers:{Authorization:"Bearer "+tok}}); const d=await r.json(); MIEN=d.id?d:null; }catch{} }
-  else if(S){ for(const e of ENT){ const m=(e.membres||[]).find(m=>m.steamid===S.sid); if(m){ MIEN={id:e.id,nom:e.nom,grade:m.grade}; break; } } }
-  renderEnt(); }
-chargeEnt();
-json("data/equipe.json").then(l=>{ $("#staff").innerHTML=l.map(m=>`<article class="bloc staff"><div class="av">${esc(m.nom[0])}</div><h3>${esc(m.nom)}</h3><small>${esc(m.role)}</small></article>`).join(""); }).catch(()=>{});
-</script>
-<script>
-// ---- espace staff (connexion + planning)
-const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
-let AD = (()=>{ try{ return JSON.parse(sessionStorage.getItem("dfr_admin")||"null"); }catch{ return null; } })(), PLAN=[], SV={actifs:[],moi:false,log:[]};
-async function api(path,opt={}){
-  if(CONFIG.WORKER.includes("VOTRE-COMPTE")) throw new Error("Adresse du worker non renseignée : modifiez CONFIG.WORKER dans index.html.");
-  const r=await fetch(CONFIG.WORKER+path,{...opt,headers:{"Content-Type":"application/json",...(AD?{Authorization:"Bearer "+AD.token}:{})}}).catch(()=>{ throw new Error("Impossible de joindre le worker Cloudflare. Vérifiez CONFIG.WORKER et que le worker est bien déployé."); });
-  const d=await r.json().catch(()=>({})); if(r.status===401&&AD&&path!=="/admin/login"){ sortir(); }
-  if(!r.ok) throw new Error(d.error||("Erreur du serveur (code "+r.status+")")); return d; }
-function sortir(){ try{ sessionStorage.removeItem("dfr_admin"); }catch{} AD=null; PLAN=[]; espace(); }
-const peutEditer=()=>AD&&(AD.role==="fondateur"||AD.role==="cofondateur");
-const ROLES={fondateur:"Fondateur",cofondateur:"Co-fondateur",staff:"Staff"};
-let ETAB="planning", EDIT=null, ENTF=null;
-function espace(err){
-  const z=$("#espace-zone");
-  if(!AD){ z.innerHTML=`<form class="log" id="f-login"><label>Identifiant<input name="login" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><p class="err" id="err">${esc(err||"")}</p><button class="btn">Se connecter</button></form>`;
-    $("#f-login").onsubmit=async e=>{ e.preventDefault(); const f=e.target; try{ AD=await api("/admin/login",{method:"POST",body:JSON.stringify({login:f.login.value,password:f.password.value})}); try{ sessionStorage.setItem("dfr_admin",JSON.stringify(AD)); }catch{} charger(); }catch(x){ espace(x.message); } }; return; }
-  z.innerHTML=`<div class="top"><span>Connecté : <b>${esc(AD.name)}</b> · ${esc(ROLES[AD.role]||AD.role)}</span><button class="btn sec sm" id="deco">Déconnexion</button></div>
-  <div class="tabs"><button data-tab="planning" class="${ETAB==="planning"?"on":""}">Service et planning</button><button data-tab="entreprises" class="${ETAB==="entreprises"?"on":""}">Entreprises</button><button data-tab="citoyens" class="${ETAB==="citoyens"?"on":""}">Citoyens</button><button data-tab="journal" class="${ETAB==="journal"?"on":""}">Journal</button></div><div id="tab-zone"></div>`;
-  $("#deco").onclick=sortir;
-  z.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ ETAB=b.dataset.tab; EDIT=null; if(ETAB==="citoyens") CIT=null; espace(); });
-  ETAB==="planning"?vuePlanning(err):ETAB==="entreprises"?vueEntreprises(err):ETAB==="citoyens"?vueCitoyens(err):vueJournal(err);
-}
-function vuePlanning(err){
-  const t=$("#tab-zone");
-  t.innerHTML=`<div id="svc-zone"></div><div id="diag-zone"></div><h3>Planning du staff</h3><div class="plan">${JOURS.map(j=>`<div class="jour"><h3>${j}</h3>${PLAN.filter(c=>c.jour===j).sort((a,b)=>a.debut.localeCompare(b.debut)).map(c=>`<div class="cr"><b>${esc(c.debut)}–${esc(c.fin)}</b>${esc(c.staff)}${c.note?`<small> · ${esc(c.note)}</small>`:""}${peutEditer()?`<button data-del="${esc(c.id)}" aria-label="Supprimer ce créneau">×</button>`:""}</div>`).join("")||"<small>—</small>"}</div>`).join("")}</div>
-  ${peutEditer()?`<form class="ajout" id="f-add"><label>Jour<select name="jour">${JOURS.map(j=>`<option>${j}</option>`).join("")}</select></label><label>Membre du staff<input name="staff" maxlength="40" required></label><label>Début<input name="debut" type="time" required></label><label>Fin<input name="fin" type="time" required></label><label>Note<input name="note" maxlength="80"></label><button class="btn">Ajouter</button></form><p class="err">${esc(err||"")}</p>`:`<p class="lead">Seuls le fondateur et le co-fondateur peuvent modifier le planning.</p>`}`;
-  zoneService();
-  t.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{ try{ PLAN=await api("/planning?id="+encodeURIComponent(b.dataset.del),{method:"DELETE"}); vuePlanning(); }catch(x){ vuePlanning(x.message); } });
-  if($("#f-add")) $("#f-add").onsubmit=async e=>{ e.preventDefault(); const f=e.target; try{ PLAN=await api("/planning",{method:"POST",body:JSON.stringify({jour:f.jour.value,staff:f.staff.value,debut:f.debut.value,fin:f.fin.value,note:f.note.value})}); vuePlanning(); }catch(x){ vuePlanning(x.message); } };
-}
-// ---- gestion des entreprises
-const vignette=e=>e.logo?`<img class="logo-e" src="${esc(e.logo)}" alt="">`:`<div class="logo-e ph">${esc((e.nom||"?")[0])}</div>`;
-async function sauver(o){ ENTF=await api("/entreprises",{method:"POST",body:JSON.stringify(o)}); ENT=ENTF.map(({membres,...e})=>e); renderEnt(); }
-function imageDepuis(file,maxDim,maxLen,messTropLourd){ return new Promise((ok,ko)=>{ const r=new FileReader(), im=new Image();
-  r.onerror=()=>ko(new Error("Lecture du fichier impossible."));
-  r.onload=()=>{ im.onload=()=>{ const s=Math.min(1,maxDim/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-      let d=c.toDataURL("image/webp",.85); if(!d.startsWith("data:image/webp")) d=c.toDataURL("image/png"); d.length>maxLen?ko(new Error(messTropLourd)):ok(d); };
-    im.onerror=()=>ko(new Error("Ce fichier n'est pas une image valide.")); im.src=r.result; };
-  r.readAsDataURL(file); }); }
-function logoDepuis(file){ return imageDepuis(file,200,140000,"Logo trop lourd, choisissez une image plus simple."); }
-function journalImgDepuis(file){ return imageDepuis(file,1400,480000,"Image trop lourde, choisissez-en une plus légère."); }
-async function vueEntreprises(err){
-  const t=$("#tab-zone");
-  if(!ENTF){ t.innerHTML="<p class='lead'>Chargement…</p>"; try{ ENTF=await api("/entreprises?full=1"); }catch(x){ t.innerHTML=`<p class="err">${esc(x.message)}</p>`; return; } }
-  if(EDIT!==null) return formEnt(err);
-  t.innerHTML=`<div class="top"><span>${ENTF.length} entreprise(s)</span><button class="btn" id="ent-new">Ajouter une entreprise</button></div><p class="err">${esc(err||"")}</p>
-  ${ENTF.map(e=>{ const ouv=e.statut!=="fermee"; return `<div class="rowent">${vignette(e)}<div class="grow"><b>${esc(e.nom)}</b><small>${esc(e.secteur)}</small></div><span class="tag${ouv?"":" no"}">${ouv?"Ouverte":"Fermée"}</span>${e.aReprendre?`<span class="tag warn">À reprendre</span>`:""}<button class="btn sec sm" data-cand="${esc(e.id)}">Candidatures</button><button class="btn sec sm" data-tog="${esc(e.id)}">${ouv?"Fermer":"Ouvrir"}</button><button class="btn sec sm" data-mod="${esc(e.id)}">Modifier</button>${peutEditer()?`<button class="btn sec sm" data-sup="${esc(e.id)}">Supprimer</button>`:""}</div>`; }).join("")||`<p class="lead">Aucune entreprise. Cliquez sur « Ajouter une entreprise ».</p>`}`;
-  const get=id=>ENTF.find(e=>e.id===id);
-  $("#ent-new").onclick=()=>{ EDIT={}; vueEntreprises(); };
-  t.querySelectorAll("[data-cand]").forEach(b=>b.onclick=()=>voirCandidatures(b.dataset.cand));
-  t.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{ EDIT=JSON.parse(JSON.stringify(get(b.dataset.mod))); vueEntreprises(); });
-  t.querySelectorAll("[data-tog]").forEach(b=>b.onclick=async()=>{ const e=get(b.dataset.tog); try{ await sauver({...e,statut:e.statut==="fermee"?"ouverte":"fermee"}); vueEntreprises(); }catch(x){ vueEntreprises(x.message); } });
-  t.querySelectorAll("[data-sup]").forEach(b=>b.onclick=async()=>{ const e=get(b.dataset.sup); if(!confirm(`Supprimer définitivement « ${e.nom} » ?`)) return; try{ ENTF=await api("/entreprises?id="+encodeURIComponent(e.id),{method:"DELETE"}); ENT=ENTF.map(({membres,...x})=>x); renderEnt(); vueEntreprises(); }catch(x){ vueEntreprises(x.message); } });
-}
-function formEnt(err){
-  const e=EDIT, t=$("#tab-zone");
-  t.innerHTML=`<h3>${e.id?"Modifier l'entreprise":"Nouvelle entreprise"}</h3><form class="fent" id="f-ent">
-  <label>Nom<input name="nom" maxlength="60" required value="${esc(e.nom||"")}"></label>
-  <label>Secteur<input name="secteur" maxlength="40" placeholder="Ex : Secours, Commerce" value="${esc(e.secteur||"")}"></label>
-  <label>Statut<select name="statut"><option value="ouverte"${e.statut!=="fermee"?" selected":""}>Ouverte</option><option value="fermee"${e.statut==="fermee"?" selected":""}>Fermée</option></select></label>
-  <label class="chk"><input type="checkbox" name="recrutement"${e.recrutement?" checked":""}> Recrutement ouvert</label>
-  <label class="chk"><input type="checkbox" name="aReprendre"${e.aReprendre?" checked":""}> Entreprise à reprendre</label>
-  <label class="large">Bio / présentation<textarea name="bio" maxlength="600" rows="5">${esc(e.bio||e.description||"")}</textarea></label>
-  <div class="large"><b>Logo</b><div class="lg-zone"><div id="lg-prev">${vignette(e)}</div><input type="file" id="lg-file" accept="image/*"><button type="button" class="btn sec sm" id="lg-del">Retirer le logo</button></div></div>
-  <label class="large">Membres (un par ligne : SteamID64, grade)<textarea name="membres" rows="3" placeholder="76561198000000000, Chef">${esc((e.membres||[]).map(m=>m.steamid+", "+m.grade).join("\n"))}</textarea></label>
-  <p class="err large">${esc(err||"")}</p><div class="large"><button class="btn">Enregistrer</button> <button type="button" class="btn sec" id="ent-annul">Annuler</button></div></form>`;
-  const maj=()=>{ $("#lg-prev").innerHTML=vignette({logo:e.logo,nom:$("#f-ent").nom.value}); };
-  $("#lg-file").onchange=async ev=>{ const f=ev.target.files[0]; if(!f) return; try{ e.logo=await logoDepuis(f); maj(); }catch(x){ alert(x.message); } };
-  $("#lg-del").onclick=()=>{ e.logo=""; maj(); };
-  $("#ent-annul").onclick=()=>{ EDIT=null; vueEntreprises(); };
-  $("#f-ent").onsubmit=async ev=>{ ev.preventDefault(); const f=ev.target;
-    const membres=f.membres.value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{ const [s,...g]=l.split(/[,\s]+/); return {steamid:s,grade:g.join(" ")}; });
-    EDIT={...e,nom:f.nom.value,secteur:f.secteur.value,statut:f.statut.value,recrutement:f.recrutement.checked,aReprendre:f.aReprendre.checked,bio:f.bio.value,membres};
-    try{ await sauver(EDIT); EDIT=null; vueEntreprises(); }catch(x){ formEnt(x.message); } };
-}
-const duree=ms=>{ const m=Math.max(0,Math.round(ms/60000)); return m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,"0")}`:`${m} min`; };
-const hhmm=t=>new Date(t).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-
-async function diagJoueurs(){
-  const z=$("#diag-zone"); if(!z||!peutEditer()) return;
-  try{ const d=await api("/joueurs/debug");
-    z.innerHTML=`<details style="margin-bottom:1rem"><summary>Diagnostic « joueurs en ligne » (visible fondateur/co-fondateur uniquement)</summary><pre style="white-space:pre-wrap;font-size:.8rem;color:var(--doux)">${esc(JSON.stringify(d,null,2))}</pre></details>`;
-  }catch(x){ z.innerHTML=`<p class="err">${esc(x.message)}</p>`; }
-}
-function zoneService(){
-  const z=$("#svc-zone"); if(!z) return;
-  z.innerHTML=`<div class="top"><h3 style="margin:0">Service</h3><span>${SV.moi?"<b style='color:#7ce0a8'>● Vous êtes en service</b>":"<b style='color:var(--doux)'>○ Vous êtes hors service</b>"}</span><button class="btn ${SV.moi?"sec":""}" id="svc">${SV.moi?"Me mettre hors service":"Me mettre en service"}</button></div>
-  <div class="grille" style="margin-bottom:1.5rem"><div class="bloc"><h3>En service maintenant (${SV.actifs.length})</h3>${SV.actifs.map(a=>`<p><b>${esc(a.name)}</b> · depuis ${duree(Date.now()-a.since)}</p>`).join("")||"<p>Personne pour le moment.</p>"}</div>
-  ${peutEditer()?`<div class="bloc"><h3>Derniers services</h3>${SV.log.slice(0,8).map(l=>`<p>${esc(l.name)} · ${hhmm(l.debut)} → ${hhmm(l.fin)} · ${duree(l.minutes*60000)}${l.auto?" (clôture auto)":""}</p>`).join("")||"<p>Aucun historique.</p>"}</div>`:""}</div>`;
-  $("#svc").onclick=async()=>{ try{ SV=await api("/service",{method:"POST",body:JSON.stringify({action:SV.moi?"off":"on"})}); zoneService(); }catch(x){ alert(x.message); } };
-  diagJoueurs();
-}
-setInterval(()=>{ if(AD) api("/service").then(s=>{ SV=s; zoneService(); }).catch(()=>{}); },60000);
-async function charger(){ try{ PLAN=await api("/planning"); SV=await api("/service"); espace(); }catch(x){ AD?espace(x.message):espace(); } }
-let JRN=null;
-async function vueJournal(err){
-  const t=$("#tab-zone");
-  if(!JRN){ t.innerHTML="<p class='lead'>Chargement…</p>"; try{ JRN=await api("/journal"); }catch(x){ t.innerHTML=`<p class="err">${esc(x.message)}</p>`; return; } }
-  let img="";
-  t.innerHTML=`<div class="top"><span>${JRN.length} article(s)</span></div>
-  <form id="f-jrn" class="fent" style="margin-bottom:1.5rem">
-  <label class="large">Titre<input name="titre" maxlength="80" required></label>
-  <div class="large"><b>Image de l'article (obligatoire)</b><div class="lg-zone"><div id="jrn-prev"></div><input type="file" id="jrn-file" accept="image/*"></div></div>
-  <label class="large">Légende (facultatif)<textarea name="texte" rows="3" maxlength="600"></textarea></label>
-  <p class="err large">${esc(err||"")}</p><div class="large"><button class="btn">Publier</button></div></form>
-  ${JRN.map(a=>`<div class="rowent">${a.image?`<img class="logo-e" src="${esc(a.image)}" alt="">`:`<div class="logo-e ph">${esc((a.titre||"?")[0])}</div>`}<div class="grow"><b>${esc(a.titre)}</b><small>${fmtDate(a.date)} · ${esc(a.auteur)}</small></div>${peutEditer()?`<button class="btn sec sm" data-supj="${esc(a.id)}">Supprimer</button>`:""}</div>`).join("")||"<p class='lead'>Aucun article.</p>"}`;
-  $("#jrn-file").onchange=async ev=>{ const f=ev.target.files[0]; if(!f) return; try{ img=await journalImgDepuis(f); $("#jrn-prev").innerHTML=`<img class="logo-e" src="${img}" alt="">`; }catch(x){ alert(x.message); } };
-  $("#f-jrn").onsubmit=async ev=>{ ev.preventDefault(); const e=ev.target.elements;
-    if(!img){ vueJournal("Ajoutez une image pour cet article."); return; }
-    try{ JRN=await api("/journal",{method:"POST",body:JSON.stringify({titre:e.titre.value,texte:e.texte.value,image:img})}); chargeJournal(); vueJournal(); }catch(x){ vueJournal(x.message); } };
-  t.querySelectorAll("[data-supj]").forEach(b=>b.onclick=async()=>{ if(!confirm("Supprimer cet article ?")) return; try{ JRN=await api("/journal?id="+encodeURIComponent(b.dataset.supj),{method:"DELETE"}); chargeJournal(); vueJournal(); }catch(x){ vueJournal(x.message); } });
-}
-let CIT=null;
-async function voirCandidatures(id){
-  try{ const l=await api("/reprises?ent="+encodeURIComponent(id));
-    openModal(`<h2>Candidatures à la reprise</h2>${l.map(c=>`<p><b>${esc(c.nom)}</b> · ${new Date(c.date).toLocaleDateString("fr-FR")}<br><small>${esc(c.message)}</small></p>`).join("")||"<p>Aucune candidature pour le moment.</p>"}<button class="btn sec" id="m-close" type="button">Fermer</button>`); }catch(x){ alert(x.message); } }
-async function vueCitoyens(err){
-  const t=$("#tab-zone");
-  if(!CIT){ t.innerHTML="<p class='lead'>Chargement…</p>"; try{ CIT=await api("/personnages"); }catch(x){ t.innerHTML=`<p class="err">${esc(x.message)}</p>`; return; } }
-  t.innerHTML=`<div class="top"><span>${CIT.length} citoyen(s) enregistré(s)</span><input id="cit-q" placeholder="Rechercher un nom…" style="max-width:260px"></div><p class="err">${esc(err||"")}</p><div id="cit-l"></div>`;
-  const liste=()=>{ const q=($("#cit-q").value||"").toLowerCase();
-    $("#cit-l").innerHTML=CIT.filter(c=>(c.prenom+" "+c.nom).toLowerCase().includes(q)).map(c=>`<div class="rowent"><div class="grow"><b>${esc(c.prenom)} ${esc(c.nom)}</b><small>${esc(c.residence)} · ${esc(c.profession||"sans profession")} · né(e) le ${esc(c.naissance)}</small><small>Steam ${esc(c.sid)}</small></div>${peutEditer()?`<button class="btn sec sm" data-supc="${esc(c.sid)}">Supprimer la fiche</button>`:""}</div>`).join("")||"<p class='lead'>Aucun citoyen.</p>";
-    document.querySelectorAll("[data-supc]").forEach(b=>b.onclick=async()=>{ if(!confirm("Supprimer cette fiche ? Le joueur devra recréer son personnage.")) return; try{ CIT=await api("/personnages?sid="+encodeURIComponent(b.dataset.supc),{method:"DELETE"}); vueCitoyens(); }catch(x){ vueCitoyens(x.message); } }); };
-  liste(); $("#cit-q").oninput=liste;
-}
-AD?charger():espace();
-
-</script>
+</main>
+<footer class="pied-page"><div class="cadre"><div class="haut">
+  <img src="images/logo.webp" alt="DAY FRANCE RP" width="512" height="512" loading="lazy">
+  <div><h2>Le serveur</h2><ul><li><a href="index.html">Accueil</a></li><li><a href="presentation.html">Présentation</a></li><li><a href="reglement.html">Règlement</a></li><li><a href="candidatures.html">Recrutement</a></li></ul></div>
+  <div><h2>La communauté</h2><ul><li><a href="actualites.html">Actualités</a></li><li><a href="equipe.html">Équipe</a></li><li><a href="communaute.html">Communauté</a></li><li><a href="communaute.html#contact">Écrire au staff</a></li><li><a href="espace.html">Espace joueurs</a></li></ul></div>
+  <div><h2>Nous suivre</h2><ul><li><a data-lien="discord"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a></li><li><a data-lien="tiktok"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a></li><li><a data-lien="instagram"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Instagram</a></li></ul></div>
+</div><div class="bas"><p>© <span data-annee>2026</span> DAY FRANCE. Serveur communautaire indépendant.</p><p>Nova-Life: Amboise est un jeu de TeamNova, qui n'est pas affilié à ce site.</p></div></div></footer>
+<dialog id="article" class="verre" aria-label="Article"><button class="bouton petit fermer" type="button">Fermer</button><div class="contenu"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<nav class="barre" aria-label="Navigation rapide"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a><a href="reglement.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM9 9h6M9 13h6M9 17h4"/></svg>Règlement</a><a href="candidatures.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.8-7 8-7s7.4 2.6 8 7"/></svg>Postuler</a><a href="actualites.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3"/></svg>Actus</a><button type="button" id="barre-menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button></nav>
+<script src="js/config.js"></script>
+<script src="js/contenu.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>

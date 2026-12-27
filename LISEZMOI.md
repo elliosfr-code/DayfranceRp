@@ -6,7 +6,7 @@ Site statique : aucun serveur ni installation à prévoir. Ouvre `index.html` po
 
 | Quoi | Où |
 |---|---|
-| Liens Discord, TikTok, Instagram, YouTube, Twitch, X | `js/config.js` |
+| Lien Discord | `js/config.js` |
 | Nom du serveur dans la liste du jeu | `js/config.js` |
 | Pseudos et photos de l'équipe | `js/contenu.js`, photos dans `images/equipe/` |
 | Actualités | depuis l'espace staff : `staff.html` |

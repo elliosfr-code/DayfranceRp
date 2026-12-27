@@ -323,11 +323,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--bleu-vif);b
 /* --- Communauté -------------------------------------------------------------- */
 .discord{display:grid;grid-template-columns:minmax(0,1.3fr) auto;gap:26px 50px;align-items:center;padding:clamp(26px,4.4vw,64px);border-radius:22px;background:var(--bleu)}
 .discord h2{margin-bottom:14px}.discord p{color:#e8edff}
-.reseaux{margin-top:14px;display:flex;flex-wrap:wrap;gap:14px}.reseaux>*{flex:1 1 300px}
-.reseau{display:flex;align-items:center;gap:18px;min-height:96px;padding:18px 24px;border-radius:16px;background:var(--anthracite);text-decoration:none;font-weight:700;font-size:1.2rem;font-stretch:108%;transition:background-color .3s,transform .4s var(--ease)}
-.reseau:hover{background:#1c2226;transform:translateY(-3px)}
-.reseau svg,.icone{width:30px;height:30px;fill:currentColor;flex:none}
-.reseau.a-remplir{outline-offset:-1px;outline-width:1px}.reseau.a-remplir::after{margin-left:auto}
+.icone{width:30px;height:30px;fill:currentColor;flex:none}
 .discord .bouton.a-remplir{outline-color:rgba(255,255,255,.7)}
 @media(max-width:760px){.discord{grid-template-columns:minmax(0,1fr);padding:24px 20px}.discord .bouton{padding-inline:10px;gap:8px;font-size:.97rem}.discord .icone{width:22px;height:22px}.discord .a-remplir::after{white-space:normal}}
 
@@ -434,7 +430,7 @@ dialog .ent-fiche h2{margin:0}.ent-fiche .ent-tete{padding-right:86px}.ent-fiche
    TÉLÉPHONE (760 px et moins)
    ===================================================================== */
 .barre{display:none}
-@media(hover:none){.bouton:hover,.breve:hover,.reseau:hover{transform:none;box-shadow:none}.bouton:hover::before{left:-45%;transition:none}.scene:hover img,.actu:hover .vue img,.pole:hover .vue img{transform:none}}
+@media(hover:none){.bouton:hover,.breve:hover{transform:none;box-shadow:none}.bouton:hover::before{left:-45%;transition:none}.scene:hover img,.actu:hover .vue img,.pole:hover .vue img{transform:none}}
 @media(max-width:760px){
   html{scroll-padding-top:84px;-webkit-tap-highlight-color:transparent}
   body{padding-bottom:calc(66px + env(safe-area-inset-bottom));font-size:16px}
@@ -525,9 +521,6 @@ dialog .ent-fiche h2{margin:0}.ent-fiche .ent-tete{padding-right:86px}.ent-fiche
   .membre .portrait{aspect-ratio:1}.membre h3{margin-top:10px;font-size:1.02rem;font-stretch:100%}
   .rang.tete .membre{grid-template-columns:112px minmax(0,1fr);align-items:center;gap:16px}.rang.tete .membre h3{margin:0;font-size:1.3rem;font-stretch:108%}.rang.tete .membre p{margin-top:3px;font-size:1rem}
   .rang.tete .portrait small{left:6px;right:6px;top:auto;bottom:6px;padding:4px;text-align:center}
-
-  /* communauté */
-  .reseaux{gap:8px}.reseaux>*{flex-basis:100%}.reseau{min-height:64px;padding:10px 18px;font-size:1.08rem;gap:14px}.reseau svg{width:25px;height:25px}
 
   /* pied de page */
   .pied-page{padding:36px var(--marge) 24px}

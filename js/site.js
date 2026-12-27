@@ -40,7 +40,7 @@
   });
 
   /* --- Liens à renseigner dans config.js --- */
-  const NOMS = { discord: "Discord", tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", twitch: "Twitch", x: "X" };
+  const NOMS = { discord: "Discord" };
   function brancherLiens(racine = document) {
     $$("[data-lien]", racine).forEach(a => {
       const url = CONFIG.liens[a.dataset.lien];

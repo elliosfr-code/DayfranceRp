@@ -14,12 +14,7 @@ const CONFIG = {
 
   /* Liens : colle l'adresse complète, par exemple "https://discord.gg/xxxxxxx" */
   liens: {
-    discord:   "https://discord.gg/Wjzt8sEZYn",
-    tiktok:    "",
-    instagram: "",
-    youtube:   "",
-    twitch:    "",
-    x:         ""
+    discord: "https://discord.gg/Wjzt8sEZYn"
   },
 
   formulaires: {
